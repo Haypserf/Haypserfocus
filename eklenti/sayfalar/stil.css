@@ -1,0 +1,38 @@
+/* Renkler: kasadaki "Mavi-Siyah Tasarım Paleti" (Renk Paleti.md). Palet dışı renk kullanılmaz. */
+:root{--m1:#4dd2ff;--m2:#45bde5;--m3:#3da8cc;--m4:#3593b2;--m5:#2e7e99;--m6:#26697f;--m7:#1e5466;--m8:#173f4c;--m9:#0f2a33;--m10:#071519;--m11:#000000;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--m11);color:var(--m1);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+a{color:var(--m1);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:var(--m1)}
+input[type=text],input[type=number],input[type=search],select,textarea{background:var(--m11);border:1px solid var(--m7);border-radius:8px;padding:8px 11px;width:100%}
+input[type=number]{width:92px}
+textarea{resize:vertical;min-height:104px;font-family:Consolas,ui-monospace,monospace;font-size:14px}
+::placeholder{color:var(--m5);opacity:1}
+:is(input,select,textarea):hover{border-color:var(--m5)}
+:focus-visible{outline:2px solid var(--m1);outline-offset:2px}
+.dugme{background:var(--m9);border:1px solid var(--m7);border-radius:8px;padding:8px 15px;cursor:pointer;transition:background .15s,border-color .15s}
+.dugme:hover{background:var(--m8);border-color:var(--m4)}
+.dugme.ana{background:var(--m1);border-color:var(--m1);color:var(--m11);font-weight:600}
+.dugme.ana:hover{background:var(--m2)}
+.dugme.sade{background:none;border-color:transparent;color:var(--m3)}
+.dugme.sade:hover{color:var(--m1);background:var(--m9)}
+.dugme:disabled{opacity:.45;cursor:default}
+.soluk{color:var(--m3)}
+.kucuk{font-size:13px}
+.satir{display:flex;align-items:center;gap:10px}
+.sar{flex-wrap:wrap}
+.esne{flex:1;min-width:0}
+.anahtar{display:flex;align-items:flex-start;gap:13px;padding:8px 10px;margin:0 -10px;border-radius:8px;cursor:pointer;color:var(--m3)}
+.anahtar:hover{background:var(--m9)}
+.anahtar:has(input:checked){color:var(--m1)}
+.anahtar:has(input:disabled){cursor:default;opacity:.55}
+.anahtar input{appearance:none;flex:none;margin:2px 0 0;width:36px;height:20px;border-radius:10px;background:var(--m8);position:relative;cursor:inherit;transition:background .15s}
+.anahtar input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--m4);transition:transform .15s,background .15s}
+.anahtar input:checked{background:var(--m1)}
+.anahtar input:checked::after{transform:translateX(16px);background:var(--m10)}
+.anahtar small{display:block;color:var(--m4);font-size:13px}
+.cubuk{height:6px;border-radius:3px;background:var(--m8);overflow:hidden}
+.cubuk i{display:block;height:100%;background:var(--m1)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

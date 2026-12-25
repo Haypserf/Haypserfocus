@@ -1,0 +1,61 @@
+{
+  "name": "haypserfocus",
+  "productName": "Haypserfocus",
+  "version": "1.3.0",
+  "description": "Programları saat ve süreye göre engeller, ekran süresini sayar, diğer cihazlarla eşitlenir.",
+  "author": "Haypserf",
+  "private": true,
+  "main": "ana.js",
+  "scripts": {
+    "hazirla": "node hazirla.mjs",
+    "baslat": "node hazirla.mjs && electron .",
+    "paketle": "node hazirla.mjs && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1",
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.57.0"
+  },
+  "build": {
+    "appId": "haypserf.focus",
+    "directories": {
+      "output": "cikti"
+    },
+    "files": [
+      "ana.js",
+      "motor.js",
+      "windows.js",
+      "onyukleme.js",
+      "guncelle.js",
+      "yuz/**"
+    ],
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "yuz/simge/simge.png"
+    },
+    "nsis": {
+      "artifactName": "haypserfocus-${version}-windows.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Haypserfocus"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Haypserf",
+        "repo": "Haypserfocus"
+      }
+    ]
+  }
+}

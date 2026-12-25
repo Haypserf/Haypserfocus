@@ -1,0 +1,33 @@
+/* Telefon ekranı için ek kurallar; renkler sayfalar/stil.css'ten gelir. */
+body{font-family:system-ui,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+.dugme{min-height:44px;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center}
+input:is([type=text],[type=number],[type=search]),select{min-height:44px;font-size:16px}
+input[type=search]{margin-top:12px}
+textarea{font-size:15px}
+.anahtar{padding:11px 10px}
+.gunler span{padding:10px 12px}
+nav a{padding:11px 12px}
+nav .marka{padding-top:4px}
+.grup summary{flex-wrap:wrap}
+.grup summary .esne{flex-basis:100%}
+.simge{width:36px;height:36px;border-radius:9px;flex:none;background:var(--m9);display:block}
+.uygulamalar p{margin:0 0 10px;overflow-wrap:anywhere}
+.uygulamalar .liste{max-height:55vh;overflow:auto;margin-top:10px;border:1px solid var(--m8);border-radius:10px;overscroll-behavior:contain}
+.uygulama{display:flex;align-items:center;gap:13px;padding:9px 14px;min-height:54px}
+.uygulama+.uygulama{border-top:1px solid var(--m9)}
+.uygulama input{width:22px;height:22px;accent-color:var(--m1);flex:none}
+.liste>p{padding:14px;margin:0}
+.durum header{padding:16px 20px;position:sticky;top:0;background:var(--m11);z-index:1}
+.durum header img{width:28px}
+.durum header h1{font-size:19px;font-weight:650}
+.durum main{padding:4px 20px 40px;display:grid;gap:30px;max-width:640px}
+.durum h2{font-size:17px;font-weight:650;margin-bottom:8px}
+.durum .grup{padding:12px 0}
+.durum .grup+.grup{border-top:1px solid var(--m9)}
+.durum .cubuk{margin:9px 0 7px}
+.uyari{background:var(--m10);border:1px solid var(--m7);border-radius:12px;padding:18px}
+.uyari p,.uyari ol{color:var(--m3);margin-bottom:14px}
+.uyari ol{padding-left:22px;margin-top:0}
+.uyari details{margin-top:14px}
+.uyari summary{padding:8px 0;cursor:pointer;color:var(--m2)}
+@media(max-width:480px){.durum header h1{font-size:0}}

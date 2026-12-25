@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "haypserfocus",
+  "main": "kaynak/sunucu.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "KASA", "class_name": "Kasa" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kasa"] }]
+}

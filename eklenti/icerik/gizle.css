@@ -1,0 +1,250 @@
+/* Üretilmiş dosya: ortak/ozellikler.js değişince "node test/uret.mjs" çalıştır. */
+html[data-ok~="yt-shorts"] ytd-reel-shelf-renderer,
+html[data-ok~="yt-shorts"] ytd-rich-shelf-renderer[is-shorts],
+html[data-ok~="yt-shorts"] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-ok~="yt-shorts"] grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html[data-ok~="yt-shorts"] ytm-shorts-lockup-view-model-v2,
+html[data-ok~="yt-shorts"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-ok~="yt-shorts"] ytd-video-renderer:has(a[href^="/shorts/"]),
+html[data-ok~="yt-shorts"] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html[data-ok~="yt-shorts"] yt-lockup-view-model:has(a[href^="/shorts/"]),
+html[data-ok~="yt-shorts"] ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html[data-ok~="yt-shorts"] yt-tab-shape[tab-title="Shorts"],
+html[data-ok~="yt-shorts"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ok~="yt-shorts"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ok~="yt-shorts"] ytd-mini-guide-entry-renderer[aria-label="Shorts"]{display:none!important}
+html[data-ok~="yt-kucukresim"] ytd-thumbnail,
+html[data-ok~="yt-kucukresim"] ytd-playlist-thumbnail,
+html[data-ok~="yt-kucukresim"] yt-lockup-view-model a:has(yt-thumbnail-view-model),
+html[data-ok~="yt-kucukresim"] ytm-shorts-lockup-view-model a:has(yt-thumbnail-view-model){display:none!important}
+html[data-ok~="yt-bulanik"] :is(ytd-thumbnail,ytd-playlist-thumbnail,yt-thumbnail-view-model) img{filter:blur(16px)!important}
+html[data-ok~="yt-kucult"] ytd-video-renderer ytd-thumbnail{max-width:200px!important;min-width:0!important}html[data-ok~="yt-kucult"] yt-lockup-view-model a:has(yt-thumbnail-view-model){max-width:55%!important}html[data-ok~="yt-kucult"] ytd-rich-item-renderer ytd-thumbnail{max-width:55%!important}
+html[data-ok~="yt-uzerine"] ytd-video-preview,
+html[data-ok~="yt-uzerine"] ytd-moving-thumbnail-renderer,
+html[data-ok~="yt-uzerine"] ytd-thumbnail #mouseover-overlay,
+html[data-ok~="yt-uzerine"] animated-thumbnail-overlay-view-model{display:none!important}
+html[data-ok~="yt-aramamodu"][data-ok-sayfa="ana"] :is(ytd-browse[page-subtype="home"],ytd-mini-guide-renderer,#masthead #start,#masthead #end){visibility:hidden!important}html[data-ok~="yt-aramamodu"][data-ok-sayfa="ana"] ytd-masthead #center{position:fixed!important;top:38vh!important;left:50%!important;transform:translateX(-50%)!important;width:min(720px,90vw)!important}html[data-ok~="yt-aramamodu"][data-ok-sayfa="ana"] #masthead-container{height:100vh!important}html[data-ok~="yt-aramamodu"][data-ok-sayfa="ana"] #masthead-container #background{visibility:hidden!important}
+html[data-ok~="yt-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="yt-ana"]:not([data-ok-ac~="ana"]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html[data-ok~="yt-ana"]:not([data-ok-ac~="ana"]) ytd-browse[page-subtype="home"] ytd-section-list-renderer{display:none!important}
+html[data-ok~="yt-kenar"]:not([data-ok-ac~="kenar"]) ytd-watch-next-secondary-results-renderer,
+html[data-ok~="yt-kenar"]:not([data-ok-ac~="kenar"]) ytd-watch-flexy #related,
+html[data-ok~="yt-kenar"]:not([data-ok-ac~="kenar"]) yt-side-rail-view-model [role="tablist"]>toggle-button-view-model:first-child{display:none!important}
+html[data-ok~="yt-son"]:not([data-ok-ac~="son"]) .html5-endscreen,
+html[data-ok~="yt-son"]:not([data-ok-ac~="son"]) .ytp-autonav-endscreen-countdown-overlay,
+html[data-ok~="yt-son"]:not([data-ok-ac~="son"]) .ytp-ce-element,
+html[data-ok~="yt-son"]:not([data-ok-ac~="son"]) .ytp-fullscreen-grid{display:none!important}
+html[data-ok~="yt-ana-baslik"][data-ok-sayfa="ana"] #masthead-container{display:none!important}
+html[data-ok~="yt-ana-cip"] ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+html[data-ok~="yt-ana-cip"] ytd-browse[page-subtype="home"] chip-bar-view-model,
+html[data-ok~="yt-ana-cip"] ytd-browse[page-subtype="home"] #header.ytd-rich-grid-renderer{display:none!important}
+html[data-ok~="yt-ana-ilk"] ytd-browse[page-subtype="home"] [data-ok-fazla],
+html[data-ok~="yt-ana-ilk"] ytd-browse[page-subtype="home"] ytd-rich-section-renderer,
+html[data-ok~="yt-ana-ilk"] ytd-browse[page-subtype="home"] ytd-continuation-item-renderer{display:none!important}
+html[data-ok~="yt-ana-ek"] ytd-browse[page-subtype="home"] ytd-rich-section-renderer{display:none!important}
+html[data-ok~="yt-ana-sonsuz"] ytd-browse[page-subtype="home"] ytd-continuation-item-renderer{display:none!important}
+html[data-ok~="yt-oyun"] ytd-rich-section-renderer:has(a[href^="/playables"]),
+html[data-ok~="yt-oyun"] ytd-mini-game-card-view-model,
+html[data-ok~="yt-oyun"] ytd-guide-entry-renderer:has(a[href^="/playables"]),
+html[data-ok~="yt-oyun"] ytd-mini-guide-entry-renderer:has(a[href^="/playables"]){display:none!important}
+html[data-ok~="yt-sol"] tp-yt-app-drawer#guide,
+html[data-ok~="yt-sol"] ytd-mini-guide-renderer,
+html[data-ok~="yt-sol"] ytd-masthead #guide-button{display:none!important}
+html[data-ok~="yt-sol"] ytd-app{--ytd-mini-guide-width:0px!important;--app-drawer-width:0px!important}html[data-ok~="yt-sol"] ytd-page-manager{margin-left:0!important}
+html[data-ok~="yt-sol-liste"] ytd-guide-entry-renderer:not(#expander-item,#collapser-item):not(:has(a[href^="/playlist"],a[href="/feed/playlists"])),
+html[data-ok~="yt-sol-liste"] ytd-guide-section-renderer:not(:has(a[href^="/playlist"],a[href="/feed/playlists"])){display:none!important}
+html[data-ok~="yt-logo"] ytd-topbar-logo-renderer{display:none!important}
+html[data-ok~="yt-logo-bag"] ytd-topbar-logo-renderer{pointer-events:none!important}
+html[data-ok~="yt-d-ana"] ytd-guide-entry-renderer:has(a[href="/"]),
+html[data-ok~="yt-d-ana"] ytd-mini-guide-entry-renderer:has(a[href="/"]){display:none!important}
+html[data-ok~="yt-d-kesfet"] ytd-guide-entry-renderer:has(a[href^="/feed/explore"]),
+html[data-ok~="yt-d-kesfet"] ytd-mini-guide-entry-renderer:has(a[href^="/feed/explore"]),
+html[data-ok~="yt-d-kesfet"] ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
+html[data-ok~="yt-d-kesfet"] ytd-mini-guide-entry-renderer:has(a[href^="/feed/trending"]){display:none!important}
+html[data-ok~="yt-d-shorts"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ok~="yt-d-shorts"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ok~="yt-d-shorts"] ytd-mini-guide-entry-renderer[aria-label="Shorts"]{display:none!important}
+html[data-ok~="yt-d-abone"] ytd-guide-entry-renderer:has(a[href^="/feed/subscriptions"]),
+html[data-ok~="yt-d-abone"] ytd-mini-guide-entry-renderer:has(a[href^="/feed/subscriptions"]){display:none!important}
+html[data-ok~="yt-b-abone"] ytd-guide-section-renderer:has(a[href^="/@"],a[href="/feed/channels"]):not(:has(a[href="/"])),
+html[data-ok~="yt-b-abone"] ytd-guide-collapsible-section-entry-renderer:has(#header-entry a[href^="/feed/subscriptions"]) ytd-guide-entry-renderer:not(#header-entry){display:none!important}
+html[data-ok~="yt-b-siz"] ytd-guide-section-renderer:has(a[href="/feed/history"],a[href="/feed/you"]):not(:has(a[href="/"])),
+html[data-ok~="yt-b-siz"] ytd-guide-collapsible-section-entry-renderer:has(#header-entry a[href="/feed/you"]){display:none!important}
+html[data-ok~="yt-b-kesfet"] ytd-guide-section-renderer:has(a[href="/gaming"],a[href^="/feed/trending"],a[href^="/feed/storefront"]):not(:has(a[href="/"])),
+html[data-ok~="yt-b-kesfet"] ytd-guide-collapsible-section-entry-renderer:has(a[href="/premium"]) ytd-guide-entry-renderer:has(a:is([href="/gaming"],[href^="/channel/"],[href^="/@"],[href^="/feed/trending"],[href^="/feed/storefront"])){display:none!important}
+html[data-ok~="yt-b-diger"] ytd-guide-section-renderer:has(a[href="/premium"],a[href*="youtubekids.com"]):not(:has(a[href="/"])),
+html[data-ok~="yt-b-diger"] ytd-guide-collapsible-section-entry-renderer:has(a[href="/premium"]){display:none!important}
+html[data-ok~="yt-b-ayar"] ytd-guide-section-renderer:has(a[href="/account"],a[href="/reporthistory"]):not(:has(a[href="/"])){display:none!important}
+html[data-ok~="yt-b-alt"] ytd-guide-renderer #footer{display:none!important}
+html[data-ok~="yt-ambiyans"] #cinematics-container,
+html[data-ok~="yt-ambiyans"] #cinematics-full-bleed-container,
+html[data-ok~="yt-ambiyans"] #cinematics{display:none!important}
+html[data-ok~="yt-aciklama"] #movie_player .annotation,
+html[data-ok~="yt-aciklama"] #movie_player .iv-branding{display:none!important}
+html[data-ok~="yt-tamekran"] .ytp-fullscreen-grid{display:none!important}
+html[data-ok~="yt-kart"] .ytp-cards-teaser,
+html[data-ok~="yt-kart"] .ytp-cards-button,
+html[data-ok~="yt-kart"] .iv-drawer{display:none!important}
+html[data-ok~="yt-ustoneri"] .ytp-ce-element,
+html[data-ok~="yt-ustoneri"] .ytp-suggested-action,
+html[data-ok~="yt-ustoneri"] .ytp-pause-overlay,
+html[data-ok~="yt-ustoneri"] .ytp-fullscreen-grid{display:none!important}
+html[data-ok~="yt-sonraki"] .ytp-next-button{display:none!important}
+html[data-ok~="yt-ortala"] ytd-watch-flexy #secondary,
+html[data-ok~="yt-ortala"] ytd-watch-flexy yt-side-rail-view-model{display:none!important}
+html[data-ok~="yt-ortala"] ytd-watch-flexy #columns{justify-content:center!important}html[data-ok~="yt-ortala"] ytd-watch-flexy[is-two-columns_] #primary{margin:0 auto!important;padding-right:24px!important}
+html[data-ok~="yt-kenar-sonsuz"] ytd-watch-next-secondary-results-renderer ytd-continuation-item-renderer{display:none!important}
+html[data-ok~="yt-kenar-cip"] yt-related-chip-cloud-renderer,
+html[data-ok~="yt-kenar-cip"] ytd-watch-next-secondary-results-renderer yt-chip-cloud-renderer,
+html[data-ok~="yt-kenar-cip"] ytd-watch-next-secondary-results-renderer chip-bar-view-model{display:none!important}
+html[data-ok~="yt-sohbet"] ytd-live-chat-frame,
+html[data-ok~="yt-sohbet"] #chat-container,
+html[data-ok~="yt-sohbet"] ytd-watch-flexy #chat{display:none!important}
+html[data-ok~="yt-yorum"] ytd-watch-flexy ytd-comments,
+html[data-ok~="yt-yorum"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+html[data-ok~="yt-yorum"] yt-side-rail-view-model toggle-button-view-model:has(button:is([aria-label^="Yorum"],[aria-label^="Comment"])){display:none!important}
+html[data-ok~="yt-yorum-zaman"] ytd-comment-thread-renderer:not(:has(#content-text a:is([href*="&t="],[href*="?t="]))){display:none!important}
+html[data-ok~="yt-yorum-ad"] ytd-comment-view-model #header-author h3,
+html[data-ok~="yt-yorum-ad"] ytd-comment-view-model #author-comment-badge,
+html[data-ok~="yt-yorum-ad"] ytd-comment-view-model #pinned-comment-badge{display:none!important}
+html[data-ok~="yt-yorum-resim"] ytd-comment-view-model #author-thumbnail,
+html[data-ok~="yt-yorum-resim"] ytd-comment-replies-renderer yt-img-shadow{display:none!important}
+html[data-ok~="yt-yorum-yanit"] ytd-comment-thread-renderer #replies{display:none!important}
+html[data-ok~="yt-yorum-oy"] #vote-count-middle,
+html[data-ok~="yt-yorum-oy"] #vote-count-left{display:none!important}
+html[data-ok~="yt-ara-oneri"] .ytSearchboxComponentSuggestionsContainer,
+html[data-ok~="yt-ara-oneri"] .sbdd_a,
+html[data-ok~="yt-ara-oneri"] .gstl_50{display:none!important}
+html[data-ok~="yt-ara-reklam"] ytd-search ytd-ad-slot-renderer,
+html[data-ok~="yt-ara-reklam"] ytd-search ytd-in-feed-ad-layout-renderer,
+html[data-ok~="yt-ara-reklam"] ytd-search ytd-promoted-video-renderer,
+html[data-ok~="yt-ara-reklam"] ytd-search-pyv-renderer{display:none!important}
+html[data-ok~="yt-ara-shorts"] ytd-search ytd-reel-shelf-renderer,
+html[data-ok~="yt-ara-shorts"] ytd-search grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html[data-ok~="yt-ara-shorts"] ytd-search ytd-video-renderer:has(a[href^="/shorts/"]){display:none!important}
+html[data-ok~="yt-ara-aciklama"] ytd-search .metadata-snippet-container,
+html[data-ok~="yt-ara-aciklama"] ytd-search .metadata-snippet-container-one-line,
+html[data-ok~="yt-ara-aciklama"] ytd-search ytd-video-renderer #description-text,
+html[data-ok~="yt-ara-aciklama"] ytd-search ytd-expandable-metadata-renderer{display:none!important}
+html[data-ok~="yt-ara-senin"] ytd-search ytd-shelf-renderer,
+html[data-ok~="yt-ara-senin"] ytd-search ytd-item-section-renderer>#contents>ytd-horizontal-card-list-renderer{display:none!important}
+html[data-ok~="yt-ara-slayt"] ytd-search ytd-moving-thumbnail-renderer,
+html[data-ok~="yt-ara-slayt"] ytd-search #mouseover-overlay{display:none!important}
+html[data-ok~="yt-ara-slayt"][data-ok-sayfa="arama"] ytd-video-preview{display:none!important}
+html[data-ok~="yt-ara-sonsuz"] ytd-search ytd-continuation-item-renderer{display:none!important}
+html[data-ok~="yt-kanal-senin"] ytd-browse[page-subtype="channels"] [data-ok-senin]{display:none!important}
+html[data-ok~="yt-kanal-ters"] ytd-browse[page-subtype="channels"][data-ok-ters] ytd-rich-grid-renderer>#contents{flex-flow:row-reverse wrap-reverse!important}
+html[data-ok~="yt-abo-shorts"] ytd-browse[page-subtype="subscriptions"] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-ok~="yt-abo-shorts"] ytd-browse[page-subtype="subscriptions"] ytd-reel-shelf-renderer,
+html[data-ok~="yt-abo-shorts"] ytd-browse[page-subtype="subscriptions"] ytd-rich-item-renderer:has(a[href^="/shorts/"]){display:none!important}
+html[data-ok~="yt-abo-alakali"] ytd-browse[page-subtype="subscriptions"] [data-ok-alakali]{display:none!important}
+html[data-ok~="yt-abo-canli"] ytd-browse[page-subtype="subscriptions"] [data-ok-tur="canli"]{display:none!important}
+html[data-ok~="yt-abo-yaklasan"] ytd-browse[page-subtype="subscriptions"] [data-ok-tur="yaklasan"]{display:none!important}
+html[data-ok~="yt-abo-ilk"] ytd-browse[page-subtype="subscriptions"] [data-ok-tur="ilk"]{display:none!important}
+html[data-ok~="yt-abo-vod"] ytd-browse[page-subtype="subscriptions"] [data-ok-tur="vod"]{display:none!important}
+html[data-ok~="yt-liste-oneri"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer~ytd-item-section-renderer,
+html[data-ok~="yt-liste-oneri"] ytd-browse[page-subtype="playlist"] ytd-shelf-renderer{display:none!important}
+html[data-ok~="yt-zil"] ytd-notification-topbar-button-renderer{display:none!important}
+html[data-ok~="yt-baglam"] #clarify-box,
+html[data-ok~="yt-baglam"] ytd-clarification-renderer,
+html[data-ok~="yt-baglam"] ytd-info-panel-container-renderer,
+html[data-ok~="yt-baglam"] ytd-info-panel-content-renderer{display:none!important}
+html[data-ok~="yt-gri"]{filter:grayscale(1)!important}
+html[data-ok~="ig-bulanik"] article :is(img[srcset],img[style*=object-fit],video){filter:blur(18px)!important}html[data-ok~="ig-bulanik"] main a:is([href*="/p/"],[href*="/reel/"]) img{filter:blur(18px)!important}
+html[data-ok~="ig-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="ig-gri"]{filter:grayscale(1)!important}
+html[data-ok~="ig-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) main[role="main"]{display:none!important}
+html[data-ok~="ig-hikaye"] [data-ok-hikaye],
+html[data-ok~="ig-hikaye"] [data-pagelet="story_tray"]{display:none!important}
+html[data-ok~="ig-onerilen"] article[data-ok-onerilen]{max-height:44px!important;overflow:hidden!important;position:relative!important}html[data-ok~="ig-onerilen"] article[data-ok-onerilen]>*{visibility:hidden!important}html[data-ok~="ig-onerilen"] article[data-ok-onerilen]::after{content:"Önerilen gönderi gizlendi";position:absolute;inset:12px 0 auto;text-align:center;font-size:13px;opacity:.55}
+html[data-ok~="ig-sag"] [data-ok-sag]{display:none!important}
+html[data-ok~="ig-d-reels"] a[href="/reels/"]{display:none!important}
+html[data-ok~="ig-d-kesfet"] a[href="/explore/"]{display:none!important}
+html[data-ok~="ig-d-mesaj"] a[href^="/direct/inbox/"],
+html[data-ok~="ig-d-mesaj"] [data-pagelet^="IGDChatTabs"]{display:none!important}
+html[data-ok~="ig-d-bildirim"] a:has(svg:is([aria-label="Bildirimler"],[aria-label="Notifications"])){display:none!important}
+html[data-ok~="ig-d-threads"] a[href*="threads.com"],
+html[data-ok~="ig-d-threads"] a[href*="threads.net"]{display:none!important}
+html[data-ok~="ig-s-kesfet"][data-ok-sayfa="kesfet"] main a:is([href*="/p/"],[href*="/reel/"]){visibility:hidden!important}
+html[data-ok~="ig-p-reels"] main a[href$="/reels/"]{display:none!important}
+html[data-ok~="ig-p-one"] main div[role="menu"]:has(a[href*="/stories/highlights/"]){display:none!important}
+html[data-ok~="ig-begeni"] a[href$="/liked_by/"],
+html[data-ok~="ig-begeni"] section:has(>div>div>a[href$="/liked_by/"]),
+html[data-ok~="ig-begeni"] section>div>span:first-child:has(svg)+span[role="button"]{display:none!important}
+html[data-ok~="ig-yorum"] [data-ok-yorum],
+html[data-ok~="ig-yorum"] a[href$="/comments/"]{display:none!important}
+html[data-ok~="kick-kucukresim"] [data-testid="media-card-thumbnail"]{display:none!important}
+html[data-ok~="kick-bulanik"] [data-testid="media-card-thumbnail"] img{filter:blur(16px)!important}
+html[data-ok~="kick-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="kick-gri"]{filter:grayscale(1)!important}
+html[data-ok~="kick-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) #main-container main{display:none!important}
+html[data-ok~="kick-vitrin"][data-ok-sayfa="ana"] #main-container main h1+div{display:none!important}
+html[data-ok~="kick-ana-kategori"] [data-testid="top-live-categories"],
+html[data-ok~="kick-ana-kategori"] [data-testid="categories-for-you"]{display:none!important}
+html[data-ok~="kick-lider"] [data-testid="featured-leaderboards-section"],
+html[data-ok~="kick-lider"] [data-testid="top-gifted-subs-channels-section"]{display:none!important}
+html[data-ok~="kick-sol"] #sidebar-wrapper{display:none!important}
+html[data-ok~="kick-onerilen"] [data-testid^="sidebar-recommended-channel"],
+html[data-ok~="kick-onerilen"] #sidebar-wrapper section:has([data-testid^="sidebar-recommended-channel"]){display:none!important}
+html[data-ok~="kick-d-gozat"] [data-testid="sidebar-browse"],
+html[data-ok~="kick-d-gozat"] a[href="/browse"]{display:none!important}
+html[data-ok~="kick-d-etkinlik"] [data-testid="sidebar-events"],
+html[data-ok~="kick-d-etkinlik"] a[href^="/events"]{display:none!important}
+html[data-ok~="kick-sohbet"] #channel-chatroom,
+html[data-ok~="kick-sohbet"] #chat-expand-button{display:none!important}
+html[data-ok~="kick-sohbet"] [data-chat="true"]{--chat-width:0px!important}
+html[data-ok~="kick-hediye"] #channel-chatroom [data-leaderboard="true"]{display:none!important}
+html[data-ok~="kick-klip"] [data-testid="clips-card"],
+html[data-ok~="kick-klip"] [data-testid="channel-clips-tab"],
+html[data-ok~="kick-klip"] section:has([data-testid="clips-card"]){display:none!important}
+html[data-ok~="kick-son"][data-ok-sayfa="kanal"] [data-testid="vods-card"],
+html[data-ok~="kick-son"][data-ok-sayfa="kanal"] section:has([data-testid="vods-card"]){display:none!important}
+html[data-ok~="tw-kucukresim"] [data-a-target="preview-card-image-link"]{display:none!important}
+html[data-ok~="tw-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="tw-gri"]{filter:grayscale(1)!important}
+html[data-ok~="tw-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) [data-a-target="front-page-carousel"],
+html[data-ok~="tw-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) #front-page-main-content{display:none!important}
+html[data-ok~="tw-vitrin"] [data-a-target="front-page-carousel"]{display:none!important}
+html[data-ok~="tw-sol"] .side-nav{display:none!important}
+html[data-ok~="tw-onerilen"] .side-nav-section:not([aria-label*="Takip" i],[aria-label*="Follow" i]){display:none!important}
+html[data-ok~="tw-sohbet"] .right-column,
+html[data-ok~="tw-sohbet"] .channel-root__right-column{display:none!important}
+html[data-ok~="x-bulanik"] article :is([data-testid="tweetPhoto"],video,img[src*="/media/"],img[src*="video_thumb"],img[src*="card_img"]){filter:blur(18px)!important}
+html[data-ok~="x-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="x-gri"]{filter:grayscale(1)!important}
+html[data-ok~="x-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) [data-testid="cellInnerDiv"]{display:none!important}
+html[data-ok~="x-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) main :is(section ul[data-virtualized],[data-top-chrome-follow]){visibility:hidden!important}
+html[data-ok~="x-sag"] [data-testid="sidebarColumn"],
+html[data-ok~="x-sag"] aside:has(section){display:none!important}
+html[data-ok~="x-d-kesfet"] nav a[href="/explore"]{display:none!important}
+html[data-ok~="x-d-grok"] nav a[href="/i/grok"],
+html[data-ok~="x-d-grok"] [data-testid="GrokDrawer"],
+html[data-ok~="x-d-grok"] [data-slot="xds-dock-window"]:has(>button [data-icon="icon-logo-grok"]),
+html[data-ok~="x-d-grok"] article button:has([data-icon="icon-logo-grok"]){display:none!important}
+html[data-ok~="x-d-bildirim"] nav a[href="/notifications"]{display:none!important}
+html[data-ok~="x-sayi"] article [data-testid="app-text-transition-container"],
+html[data-ok~="x-sayi"] article [role="group"] :is(button,a) svg~span,
+html[data-ok~="x-sayi"] article a[href$="/analytics"]{display:none!important}
+html[data-ok~="rd-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) shreddit-feed{display:none!important}
+html[data-ok~="rd-reklam"] shreddit-ad-post,
+html[data-ok~="rd-reklam"] shreddit-sidebar-ad,
+html[data-ok~="rd-reklam"] shreddit-comments-page-ad{display:none!important}
+html[data-ok~="rd-sag"] #right-sidebar-container,
+html[data-ok~="rd-sag"] #right-sidebar-contents{display:none!important}
+html[data-ok~="rd-sol"] flex-left-nav-container,
+html[data-ok~="rd-sol"] #left-sidebar-container{display:none!important}
+html[data-ok~="rd-yorum"] shreddit-comment-tree{display:none!important}
+html[data-ok~="rd-kelime"] [data-ok-kelime]{display:none!important}
+html[data-ok~="rd-gri"]{filter:grayscale(1)!important}
+html[data-ok~="tt-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) [id^="main-content-homepage"],
+html[data-ok~="tt-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) #column-list-container,
+html[data-ok~="tt-ana"][data-ok-sayfa="ana"]:not([data-ok-ac~="ana"]) [data-e2e="recommend-list-item-container"]{display:none!important}
+html[data-ok~="tt-d-kesfet"] [data-e2e="nav-explore"],
+html[data-ok~="tt-d-kesfet"] h2:has([data-e2e="nav-explore"]){display:none!important}
+html[data-ok~="tt-d-canli"] [data-e2e="nav-live"],
+html[data-ok~="tt-d-canli"] h2:has([data-e2e="nav-live"]){display:none!important}
+html[data-ok~="tt-yorum"] [data-e2e="comment-list"],
+html[data-ok~="tt-yorum"] [data-e2e="comment-list-scroll-container"],
+html[data-ok~="tt-yorum"] [data-e2e="search-comment-container"],
+html[data-ok~="tt-yorum"] [class*="DivCommentListContainer"]{display:none!important}
+html[data-ok~="tt-gri"]{filter:grayscale(1)!important}

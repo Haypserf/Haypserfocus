@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Engellendi – Haypserfocus</title>
+<meta name="viewport" content="width=device-width"><link rel="icon" href="../simge/simge.svg">
+<link rel="stylesheet" href="stil.css">
+<style>
+body{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+main{width:min(520px,100%)}
+img{width:52px;display:block;margin-bottom:26px}
+h1{font-size:32px;line-height:1.2;font-weight:650;text-wrap:balance}
+#neden{margin-top:12px;font-size:17px;color:var(--m2)}
+#adres{margin-top:8px;overflow-wrap:anywhere}
+#mesaj{margin-top:26px;padding:16px 18px;background:var(--m10);border-radius:10px;white-space:pre-wrap;font-size:17px}
+#sayac{margin-top:30px;font-size:64px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+#dugmeler{margin-top:30px;gap:10px}
+</style></head>
+<body><main>
+<img src="../simge/simge.svg" alt="">
+<h1 id="baslik"></h1><p id="neden"></p><p id="adres" class="soluk kucuk"></p>
+<p id="mesaj" hidden></p><div id="sayac" role="timer" hidden></div>
+<div id="dugmeler" class="satir sar"></div>
+</main>
+<script src="../ortak/tarayici.js"></script><script src="../ortak/kurallar.js"></script><script src="ortak.js"></script><script src="engel.js"></script></body></html>

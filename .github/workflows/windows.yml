@@ -1,0 +1,50 @@
+# Windows uygulamasını gerçek Windows'ta dener ve kurulum dosyasını üretir. Sonuç: Actions → Windows → en alttaki "haypserfocus-windows".
+name: Windows
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches-ignore: [main]
+    paths: ["masaustu/**", "kabuk/**", "eklenti/ortak/**", "eklenti/sayfalar/**", "test/masaustu.mjs", "test/sunucu.mjs", "test/windows_guncelle.mjs", ".github/workflows/windows.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: masaustu
+      - run: npm ci
+        working-directory: sunucu
+      - run: node masaustu/node_modules/electron/install.js
+      - run: node test/masaustu.mjs goruntu
+      - run: npm run paketle
+        working-directory: masaustu
+      # Kurulum dosyası sessizce kurulur; açılan uygulama öndeki programı görüp kaydetmeli.
+      - name: Kurulan uygulamayı dene
+        shell: pwsh
+        run: |
+          Start-Process -Wait (Get-Item masaustu/cikti/*-windows.exe) -ArgumentList '/S'
+          $exe = "$env:LOCALAPPDATA\Programs\haypserfocus\Haypserfocus.exe"
+          Start-Process $exe -ArgumentList '--gizli'; Start-Sleep 5; Start-Process notepad
+          # Kimse dokunmazsa süre sayılmaz; tuş basarak kullanım taklit edilir.
+          $k = New-Object -ComObject WScript.Shell; 1..16 | ForEach-Object { $k.SendKeys('{F15}'); Start-Sleep 1 }
+          Get-ChildItem "$env:APPDATA\Haypserfocus","$env:APPDATA\haypserfocus" -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name): $(Get-Content $_ -Raw | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) })" }
+          if (-not (Get-Process Haypserfocus -ErrorAction SilentlyContinue)) { throw "uygulama kapanmış" }
+          if ((Get-Content "$env:APPDATA\Haypserfocus\ekran.json" -Raw) -notmatch 'notepad.exe') { throw "ekran süresi sayılmamış" }
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run | Out-String | Write-Output
+      - name: Güncellemeyi dene
+        shell: pwsh
+        run: |
+          Stop-Process -Name Haypserfocus -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+          Push-Location masaustu; npx electron-builder --win --x64 --publish never "-c.extraMetadata.version=99.0.0" "-c.directories.output=yeni"; Pop-Location
+          node test/windows_guncelle.mjs masaustu/yeni
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: goruntu, path: goruntu, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: haypserfocus-windows, path: "masaustu/cikti/*-windows.exe\nmasaustu/cikti/*.blockmap\nmasaustu/cikti/latest.yml", if-no-files-found: error, retention-days: 90, compression-level: 0 }

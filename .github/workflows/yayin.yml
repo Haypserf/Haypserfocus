@@ -1,0 +1,64 @@
+# Yeni sürüm yayını: main dalına sürümü yükseltilmiş kod gelince testler çalışır, hepsi geçerse GitHub'da yayımlanır.
+# Uygulamalar güncellemeyi bu yayından bulur. Gizli değişkenler: ANDROID_ANAHTAR (base64 keystore), ANDROID_PAROLA.
+name: Yayın
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: yayin }
+jobs:
+  bak:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs: { surum: "${{ steps.s.outputs.surum }}", yeni: "${{ steps.s.outputs.yeni }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v=$(jq -r .version eklenti/manifest.json); echo "surum=$v" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" --silent 2>/dev/null; then echo "v$v zaten yayımlanmış"; else echo "yeni=evet" >> "$GITHUB_OUTPUT"; fi
+  windows:
+    needs: bak
+    if: needs.bak.outputs.yeni == 'evet'
+    uses: ./.github/workflows/windows.yml
+  digerleri:
+    needs: bak
+    if: needs.bak.outputs.yeni == 'evet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+        working-directory: sunucu
+      - run: node --test test/birim.mjs test/esitle.mjs
+      - run: node test/android_esitle.mjs
+      - run: python paketle.py
+      - name: Android
+        env: { ANAHTAR: "${{ secrets.ANDROID_ANAHTAR }}", HF_PAROLA: "${{ secrets.ANDROID_PAROLA }}", SURUM: "${{ needs.bak.outputs.surum }}" }
+        run: |
+          [ -n "$ANAHTAR" ] || { echo "::error::ANDROID_ANAHTAR gizli değişkeni yok"; exit 1; }
+          export HF_ANAHTAR="$RUNNER_TEMP/yayin.keystore"; (umask 077; printf %s "$ANAHTAR" | base64 -d > "$HF_ANAHTAR")
+          (cd android && ./gradlew :cekirdek:test :app:assembleRelease --console=plain); rm "$HF_ANAHTAR"
+          apk=paket/haypserfocus-$SURUM-android.apk; cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          # Yanlış anahtarla imzalanan sürüm telefonlarda güncelleme olarak kurulmaz; yayımlanmasın.
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk" | grep -q "28618178ad0b0f10df4103f559f823c6b7bb14d8d48890835b22246c9ea274c5" || { echo "::error::imza beklenen anahtar değil"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: digerleri, path: "paket/*-*.*", if-no-files-found: error, retention-days: 7 }
+  yayinla:
+    needs: [bak, windows, digerleri]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: digerleri, path: paket }
+      - uses: actions/download-artifact@v4
+        with: { name: haypserfocus-windows, path: yayin }
+      - run: cp paket/*-android.apk yayin/ && python test/yayin.py yayin
+      - env: { GH_TOKEN: "${{ github.token }}", SURUM: "${{ needs.bak.outputs.surum }}" }
+        run: gh release create "v$SURUM" yayin/* --target "$GITHUB_SHA" --title "Haypserfocus $SURUM" --generate-notes

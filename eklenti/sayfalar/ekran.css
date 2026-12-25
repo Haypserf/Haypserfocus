@@ -1,0 +1,25 @@
+main{max-width:760px;margin:0 auto;padding:32px clamp(20px,5vw,48px) 80px}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.ust h1{font-size:24px;font-weight:650;flex:1}
+#toplam{font-size:52px;font-weight:300;line-height:1.1}
+.pay{display:flex;gap:28px;margin:14px 0 30px;flex-wrap:wrap}
+.pay b{display:block;font-size:19px;font-weight:600}
+#gunler{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,2vw,16px)}
+#gunler button{all:unset;cursor:pointer;display:grid;grid-template-rows:20px 150px auto;gap:6px;text-align:center;border-radius:8px;padding:6px 0}
+#gunler button:hover{background:var(--m10)}
+#gunler button:focus-visible{outline:2px solid var(--m1)}
+#gunler .deger{font-size:12px;color:var(--m3);white-space:nowrap;opacity:0;font-variant-numeric:tabular-nums}
+#gunler :is(button:hover,button:focus-visible,[aria-pressed=true]) .deger{opacity:1}
+#gunler .alan{display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--m8)}
+#gunler i{display:block;width:min(24px,70%);border-radius:4px 4px 0 0;background:var(--m6)}
+#gunler button:hover i{background:var(--m4)}
+#gunler [aria-pressed=true] i{background:var(--m1)}
+#gunler .gun{font-size:13px;color:var(--m4)}
+#gunler [aria-pressed=true] .gun{color:var(--m1);font-weight:600}
+h2{font-size:17px;font-weight:650;margin:36px 0 6px}
+.kalem{padding:10px 0}
+.kalem .cubuk{margin-top:7px;background:var(--m10)}
+.kalem .cubuk i{border-radius:0 4px 4px 0;background:var(--m3)}
+.kalem span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kalem .esne{overflow-wrap:anywhere}
+.sec{margin-top:26px}
