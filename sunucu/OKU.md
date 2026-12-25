@@ -4,26 +4,14 @@ Cihazların şifreli kayıtlarını buluşturan küçük bir Cloudflare Worker. 
 
 ## Kurulum (bir kez)
 
-1. <https://dash.cloudflare.com/sign-up> adresinden ücretsiz hesap aç.
-2. Bilgisayara [Node.js](https://nodejs.org) (LTS) kur.
-3. Bu klasörde (`sunucu/`) bir terminal aç ve sırayla çalıştır:
+1. <https://dash.cloudflare.com/sign-up> adresinden ücretsiz hesap aç, **Workers & Pages** sayfasında `workers.dev` alt alan adını seç.
+2. <https://dash.cloudflare.com/profile/api-tokens> → Create Token → **Edit Cloudflare Workers** şablonuyla anahtar oluştur.
+3. Anahtarı depoda Settings → Secrets and variables → Actions altına `CLOUDFLARE_API_TOKEN` adıyla ekle.
+4. Actions → **Sunucu** → Run workflow. Sonra `sunucu/` değiştikçe kendiliğinden kurulur.
+5. Adres Cloudflare panelinde, `haypserfocus` Worker'ının sayfasındadır: `https://haypserfocus.<adın>.workers.dev`. Herkese açık günlüğe yazılmaz.
+6. Haypserfocus → Ayarlar → Eşitleme → "İlk cihaz" bölümüne bu adresi yaz. "Kodu kopyala" ile aldığın kodu öbür cihazlarda "Başka cihazda kurulu" bölümüne yapıştır.
 
-```bash
-npm install
-```
-
-```bash
-npx wrangler login
-```
-
-```bash
-npx wrangler deploy
-```
-
-İlk seferde bir `workers.dev` alt alan adı seçmeni ister. Sonunda `https://haypserfocus.<adın>.workers.dev` gibi bir adres yazar.
-
-4. Bir cihazda Haypserfocus → Ayarlar → Eşitleme → "İlk cihaz" bölümüne bu adresi yaz.
-5. "Kodu kopyala" ile kodu al, öbür cihazlarda "Başka cihazda kurulu" bölümüne yapıştır.
+GitHub kullanmadan: bu klasörde `npm install`, `npx wrangler login`, `npx wrangler deploy`.
 
 ## Bilmen gerekenler
 

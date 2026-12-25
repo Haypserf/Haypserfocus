@@ -1,0 +1,26 @@
+# Eşitleme sunucusunu Cloudflare'e kurar. Gizli değişken: CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" şablonu).
+# Depo açık olduğu için sunucu adresi günlüğe yazılmaz; adres Cloudflare panelinde görünür.
+name: Sunucu
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ["sunucu/**"] }
+permissions: { contents: read }
+concurrency: { group: sunucu }
+jobs:
+  kur:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: sunucu
+      - run: node --test test/esitle.mjs
+      - name: Cloudflare'e kur
+        working-directory: sunucu
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", WRANGLER_SEND_METRICS: "false" }
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::warning::CLOUDFLARE_API_TOKEN yok, sunucu kurulmadı"; exit 0; }
+          if npx wrangler deploy > "$RUNNER_TEMP/g.txt" 2>&1; then echo "sunucu kuruldu"; else sed -E 's/[A-Za-z0-9.-]+\.workers\.dev/<adres>/g; s/[0-9a-f]{32}/<hesap>/g; s/[^ ]+@[^ ]+/<eposta>/g' "$RUNNER_TEMP/g.txt"; exit 1; fi
