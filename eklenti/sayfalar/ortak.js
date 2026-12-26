@@ -10,6 +10,8 @@ const el = (ad, oz = {}, ...cocuk) => {
   e.append(...cocuk.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
   return e;
 };
+/** Liste satırındaki süs simgesi: adın ilk harfi. Ekran okuyucu atlar. */
+const harf = ad => el("span", { className: "harf", "aria-hidden": "true" }, ([...ad.trim()][0] || "?").toLocaleUpperCase("tr"));
 const iste = (islem, ek = {}) => browser.runtime.sendMessage({ islem, ...ek });
 const anahtar = (ad, deger, degisti, { ipucu, kapali, kimlik } = {}) =>
   el("label", { className: "anahtar" },

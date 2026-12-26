@@ -99,7 +99,7 @@ class EngelEkrani : Activity() {
             else -> "${mapOf("gun" to "Bugün", "saat" to "Bu saatte", "hafta" to "Bu hafta")[b.sinirTur]} ${Kurallar.sure(b.kullanilan)} kullandın, süre doldu."
         } + (b.acilis?.let { " Açılış: ${saatYaz(it)}." } ?: ""))
         if (b.mesaj.isNotBlank()) govde.addView(yazi(b.mesaj, 17f, R.color.m1).apply {
-            val p = (16 * dp).toInt(); setPadding(p, p, p, p); background = GradientDrawable().apply { setColor(getColor(R.color.m10)); cornerRadius = 10 * dp }
+            val p = (16 * dp).toInt(); setPadding(p, p, p, p); background = GradientDrawable().apply { setColor(getColor(R.color.m9)); cornerRadius = 14 * dp }
         }, aralik(24))
         dugme("Ana ekrana dön", true, 28) { eveDon() }
         // Engelli sekme önde kaldıkça tarayıcı her açılışta engellenir; başka sayfaya geçiş yolu gerekir.
@@ -123,10 +123,10 @@ class EngelEkrani : Activity() {
     private fun yazi(s: String, boy: Float, renk: Int) = TextView(this).apply { text = s; textSize = boy; setTextColor(getColor(renk)); setLineSpacing(0f, 1.15f) }
     private fun baslik(s: String) = govde.addView(yazi(s, 28f, R.color.m1).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }, aralik(0))
     private fun metin(s: String) = govde.addView(yazi(s, 17f, R.color.m2), aralik(12))
-    private fun dugme(s: String, ana: Boolean = false, ust: Int = 12, bas: () -> Unit) = govde.addView(yazi(s, 16f, if (ana) R.color.m11 else R.color.m1).apply {
+    private fun dugme(s: String, ana: Boolean = false, ust: Int = 12, bas: () -> Unit) = govde.addView(yazi(s, 16f, if (ana) R.color.m10 else R.color.m1).apply {
         gravity = Gravity.CENTER; minHeight = (52 * dp).toInt(); val p = (14 * dp).toInt(); setPadding(p, p, p, p)
         if (ana) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        val zemin = GradientDrawable().apply { setColor(getColor(if (ana) R.color.m1 else R.color.m9)); cornerRadius = 10 * dp; if (!ana) setStroke(dp.toInt(), getColor(R.color.m7)) }
+        val zemin = GradientDrawable().apply { setColor(getColor(if (ana) R.color.m1 else R.color.m8)); cornerRadius = 26 * dp }
         background = RippleDrawable(ColorStateList.valueOf(getColor(R.color.m3)), zemin, null)
         isFocusable = true; setOnClickListener { bas() }
     }, aralik(ust))

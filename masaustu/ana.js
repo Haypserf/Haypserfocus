@@ -33,7 +33,7 @@ function basla() {
   let ana = null, cikiyor = false;
   function anaAc(sayfa) {
     if (!ana) {
-      ana = koru(new BrowserWindow({ width: 1000, height: 760, minWidth: 420, minHeight: 480, backgroundColor: "#000000", icon: simge, title: "Haypserfocus", show: false, webPreferences: web }));
+      ana = koru(new BrowserWindow({ width: 1000, height: 760, minWidth: 420, minHeight: 480, backgroundColor: "#071519", icon: simge, title: "Haypserfocus", show: false, webPreferences: web }));
       ana.once("ready-to-show", () => ana.show()); ana.on("closed", () => { ana = null; });
       ana.loadFile(path.join(YUZ, "kabuk", sayfa || "durum.html"));
       return;
@@ -46,7 +46,7 @@ function basla() {
     hedef = o; acilan = Date.now();
     const alan = screen.getDisplayNearestPoint(process.platform === "win32" && !SAHTE ? screen.screenToDipPoint({ x: o.x + 20, y: o.y + 20 }) : { x: o.x, y: o.y }).bounds;
     if (!engel) {
-      engel = koru(new BrowserWindow({ ...alan, frame: false, resizable: false, skipTaskbar: true, show: false, backgroundColor: "#000000", icon: simge, title: "Haypserfocus – Engel", webPreferences: web }));
+      engel = koru(new BrowserWindow({ ...alan, frame: false, resizable: false, skipTaskbar: true, show: false, backgroundColor: "#071519", icon: simge, title: "Haypserfocus – Engel", webPreferences: web }));
       engel.setAlwaysOnTop(true, "screen-saver");
       engel.on("close", x => { if (!cikiyor) { x.preventDefault(); engel.hide(); } });
       // Başka programa geçilince engel ekranı kalkar; engelli programa dönülürse yeniden açılır.

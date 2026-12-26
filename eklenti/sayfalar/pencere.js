@@ -30,10 +30,10 @@ $("ekran").onclick = () => { browser.tabs.create({ url: browser.runtime.getURL("
 
     if (host) {
       const uyan = o.gruplar.filter(g => g.eslesir), b = el("section", {}, el("h2", {}, host));
-      for (const g of uyan) b.append(el("div", { className: "grup" },
+      for (const g of uyan) b.append(el("div", { className: "grup" }, harf(g.ad), el("div", { className: "esne" },
         el("div", { className: "satir" }, el("span", { className: "esne" }, g.ad),
-          el("span", { className: "soluk kucuk" }, !g.acik ? "kapalı" : g.engelli ? "engelli" : g.izinBitis ? `izin bitişi ${saatYaz(g.izinBitis)}` : g.sinirDk ? `${Kurallar.sure(Math.max(0, g.sinirDk * 60 - g.donemde))} kaldı` : `bugün ${Kurallar.sure(g.gun)}`)),
-        g.sinirDk && g.acik ? el("div", { className: "cubuk" }, el("i", { style: `width:${Math.min(100, g.donemde / g.sinirDk / .6)}%` })) : null));
+          el("span", { className: "soluk kucuk sure" }, !g.acik ? "kapalı" : g.engelli ? "engelli" : g.izinBitis ? `izin bitişi ${saatYaz(g.izinBitis)}` : g.sinirDk ? `${Kurallar.sure(Math.max(0, g.sinirDk * 60 - g.donemde))} kaldı` : `bugün ${Kurallar.sure(g.gun)}`)),
+        g.sinirDk && g.acik ? el("div", { className: "cubuk" }, el("i", { style: `width:${Math.min(100, g.donemde / g.sinirDk / .6)}%` })) : null)));
       const diger = o.gruplar.filter(g => !g.eslesir);
       if (!uyan.length) b.append(el("p", { className: "soluk" }, "Bu site hiçbir grupta değil."));
       if (diger.length) {
