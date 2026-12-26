@@ -48,7 +48,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
 
     private fun digerleriOku() { digerleri = esit?.optJSONObject("digerleri")?.let { d -> d.keys().asSequence().mapNotNull { d.optJSONObject(it) }.map(::Durum).toList() } ?: emptyList() }
     /** Bütün cihazların kullanımıyla durum: süre sınırı ortak dolar. */
-    private fun ortak(t: Long) = Durum().also { it.kullanim.putAll(Esitle.toplam(durum.kullanim, digerleri, t, ayar.gunBas)); it.izin.putAll(durum.izin); it.kilit = durum.kilit }
+    private fun ortak(t: Long) = Durum().also { it.kullanim.putAll(Esitle.toplam(durum, digerleri, t, ayar.gunBas)); it.izin.putAll(durum.izin); it.kilit = durum.kilit }
 
     private fun eslesir(g: Grup, h: Hedef) = h.paket in g.uygulamalar || (h.adres != null && Kurallar.eslesir(g.siteler, h.adres))
     private fun grup(id: String) = ayar.gruplar.find { it.id == id }
@@ -68,7 +68,9 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
     /** Ekrandaki hedeflere geçen süreyi yazar; süresi dolmak üzere olan grupları her dönemde bir kez döndürür. */
     @Synchronized fun say(hedefler: List<Hedef>, gecenSn: Double): List<Uyari> {
         val t = simdi(); val uyarilar = ArrayList<Uyari>()
-        for (p in hedefler.map { it.paket }.distinct()) { Esitle.ekranEkle(ekran, Kurallar.donem("gun", t, ayar.gunBas), p, gecenSn); kirli = true }
+        val gun = Kurallar.donem("gun", t, ayar.gunBas)
+        for (p in hedefler.map { it.paket }.distinct()) { Esitle.ekranEkle(ekran, gun, p, gecenSn); kirli = true }
+        if (hedefler.isNotEmpty()) Esitle.aralikEkle(durum.ekranAralik, gun, t, gecenSn)
         for (g in ayar.gruplar) {
             if (!Kurallar.sayar(g, t) || hedefler.none { eslesir(g, it) }) continue
             val k = durum.kullanim.getOrPut(g.id) { HashMap() }
@@ -76,6 +78,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
                 val d = Kurallar.donem(tur, t, ayar.gunBas); val x = k[tur]
                 if (x != null && x.donem == d) x.sn += gecenSn else k[tur] = Kullanim(d, gecenSn)
             }
+            Esitle.aralikEkle(durum.aralik, g.id, t, gecenSn)
             kirli = true
             if (g.sinirSn <= 0) continue
             val kalan = g.sinirSn - Kurallar.kullanilan(g.sinirTur, ortak(t).kullanim[g.id], t, ayar.gunBas); val d = Kurallar.donem(g.sinirTur, t, ayar.gunBas)
@@ -169,6 +172,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
             val ekr = Esitle.ekranGonder(ekran); val adlar = JSONObject()
             for (gun in ekr.keys()) for (p in ekr.getJSONObject(gun).keys()) if (!adlar.has(p)) adBul(p)?.let { adlar.put(p, it) }
             kayit = durum.json().put("id", bu.getString("id")).put("ad", bu.getString("ad")).put("tur", "telefon").put("t", simdi()).put("ekran", ekr).put("adlar", adlar)
+                .put("aralik", Esitle.aralikGonder(durum.aralik)).put("ekranAralik", Esitle.aralikGonder(durum.ekranAralik))
             kayit.remove("izin")
         }
         val kopya = JSONObject(bu.toString())
@@ -223,7 +227,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
     /** Ekran süresi sayfasının verisi: bu telefon + öbür cihazlar, son 7 gün. */
     private fun ekranVeri(t: Long): JSONObject {
         val adlar = JSONObject(); for (g in ekran.values) for (p in g.keys) if (!adlar.has(p)) adBul(p)?.let { adlar.put(p, it) }
-        val l = JSONArray().put(JSONObject().put("id", esit?.optString("id") ?: "bu").put("ad", esit?.optString("ad") ?: cihazAd).put("tur", "telefon").put("adlar", adlar).put("ekran", JSONObject(ekran as Map<*, *>)))
+        val l = JSONArray().put(JSONObject().put("id", esit?.optString("id") ?: "bu").put("ad", esit?.optString("ad") ?: cihazAd).put("tur", "telefon").put("adlar", adlar).put("ekran", JSONObject(ekran as Map<*, *>)).put("ekranAralik", Esitle.aralikGonder(durum.ekranAralik)))
         esit?.optJSONObject("digerleri")?.let { d -> for (id in d.keys()) l.put(d.getJSONObject(id)) }
         return JSONObject().put("gunler", JSONArray((6 downTo 0).map { Kurallar.donem("gun", t - it * 86_400_000L, ayar.gunBas) })).put("kayitlar", l)
     }

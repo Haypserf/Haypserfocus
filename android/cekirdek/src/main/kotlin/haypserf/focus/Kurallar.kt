@@ -112,6 +112,17 @@ object Kurallar {
         return "${d.year}-${d.monthValue - 1}-${d.dayOfMonth}"
     }
 
+    /** Dönemin başladığı an (ms). */
+    fun donemBas(tur: String, t: Long, gunBas: Int = 0): Long {
+        var d = yerel(t)
+        if (tur == "saat") d = d.withMinute(0).withSecond(0).withNano(0) else {
+            d = d.minusHours(gunBas.toLong())
+            if (tur == "hafta") d = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            d = d.toLocalDate().atTime(gunBas, 0)
+        }
+        return d.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+
     fun kullanilan(tur: String, kul: Map<String, Kullanim>?, t: Long, gunBas: Int): Double =
         kul?.get(tur)?.takeIf { it.donem == donem(tur, t, gunBas) }?.sn ?: 0.0
 

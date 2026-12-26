@@ -5,7 +5,7 @@
    Her cihaz yalnız kendi "cihaz-<id>" kaydını yazar, "ayar" kaydı ortaktır ve çakışınca üç yönlü birleştirilir. */
 const Esitle = (() => {
   const K = typeof Kurallar !== "undefined" ? Kurallar : require("./kurallar.js");
-  const yazi = new TextEncoder(), GUN_SAKLA = 35, GUN_GONDER = 8, HEDEF_GONDER = 60;
+  const yazi = new TextEncoder(), GUN_SAKLA = 35, GUN_GONDER = 8, HEDEF_GONDER = 60, ARALIK_COK = 1000, ARALIK_GONDER = 15000;
   const b64 = u => { let s = ""; for (const b of u) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64coz = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 
@@ -75,18 +75,57 @@ const Esitle = (() => {
     return c;
   }
 
-  /* ---- Ortak sayım ---- */
-  /** Kendi kullanımı + öbür cihazların aynı dönemdeki kullanımı. Yalnız bugünkü dönemler döner. */
-  function toplam(kendi, digerleri, t, gunBas = 0) {
-    const c = {};
-    for (const kul of [kendi, ...digerleri.map(d => d.kullanim || {})]) for (const [id, k] of Object.entries(kul)) for (const tur of ["saat", "gun", "hafta"]) {
-      const d = K.donem(tur, t, gunBas);
-      if (!k[tur] || k[tur][0] !== d) continue;
-      const h = c[id] = c[id] || {};
-      h[tur] = [d, (h[tur] ? h[tur][1] : 0) + k[tur][1]];
+  /* ---- Aralıklar: sayılan sürenin hangi saniyelere düştüğü. İki cihaz aynı anda sayarsa o süre bir kez eklenir. ----
+     Saniyeyle [baş, süre, boşluk, süre, boşluk, süre…]; boşluk bir önceki bitişe göredir. Eski sürümler göndermez, onların süresi olduğu gibi toplanır. */
+  function aralikCoz(l, alt = 0) {
+    const c = []; let x = 0;
+    if (Array.isArray(l)) for (let i = 0; i + 1 < l.length; i += 2) { const a = x + l[i]; x = a + l[i + 1]; if (x > a && x > alt) c.push([a, x]); }
+    return c;
+  }
+  const aralikYaz = c => { let x = 0; return c.flatMap(([a, b]) => { const y = [a - x, b - a]; x = b; return y; }); };
+  /** t anında biten "gecen" saniyeyi kap[ad] listesine ekler; kesintisiz süre son aralığı uzatır. */
+  function aralikEkle(kap, ad, t, gecen) {
+    const l = kap[ad] = kap[ad] || [], bas = Math.round((t - gecen * 1000) / 1000), bit = Math.round(t / 1000), son = l.reduce((n, x) => n + x, 0);
+    if (l.length && Math.abs(bas - son) <= 1) { l[l.length - 1] += Math.max(0, bit - son); return; }
+    for (const k of Object.keys(kap)) { const c = aralikCoz(kap[k], bit - GUN_GONDER * 86400).slice(1 - ARALIK_COK); if (c.length || k === ad) kap[k] = aralikYaz(c); else delete kap[k]; }
+    kap[ad].push(bas - kap[ad].reduce((n, x) => n + x, 0), bit - bas);
+  }
+  /** Kayıt sunucunun sınırını aşmasın: çok grupta her birinin yalnız en yeni aralıkları gider. */
+  function aralikGonder(kap) {
+    const l = Object.entries(kap), pay = Math.min(ARALIK_COK, Math.floor(ARALIK_GONDER / Math.max(1, l.length)));
+    return Object.fromEntries(l.map(([k, x]) => [k, aralikYaz(aralikCoz(x).slice(-pay))]).filter(x => x[1].length));
+  }
+  /** Listelerin birleşimi; alt'tan öncesi kırpılır. */
+  function aralikBirles(listeler, alt = 0) {
+    const c = [];
+    for (const [a, b] of listeler.flat().sort((x, y) => x[0] - y[0])) {
+      const son = c[c.length - 1], bas = Math.max(a, alt);
+      if (b <= bas) continue;
+      if (son && bas <= son[1]) son[1] = Math.max(son[1], b); else c.push([bas, b]);
     }
     return c;
   }
+  /** Cihazların aynı anda saydığı, düz toplamda fazladan duran saniye. */
+  function fazla(listeler, alt = 0) {
+    const uz = l => l.reduce((n, [a, b]) => n + Math.max(0, b - Math.max(a, alt)), 0), dolu = listeler.filter(l => l.length);
+    return dolu.length < 2 ? 0 : dolu.reduce((n, l) => n + uz(l), 0) - uz(aralikBirles(dolu, alt));
+  }
+
+  /* ---- Ortak sayım ---- */
+  /** Kendi kullanımı + öbür cihazların aynı dönemdeki kullanımı; aynı anda sayılan süre bir kez. Yalnız bugünkü dönemler döner. */
+  function toplam(kendi, digerleri, t, gunBas = 0, aralik = {}) {
+    const c = {}, hepsi = [{ kullanim: kendi, aralik }, ...digerleri], TUR = ["saat", "gun", "hafta"].map(tur => [tur, K.donem(tur, t, gunBas), K.donemBas(tur, t, gunBas) / 1000]);
+    for (const id of new Set(hepsi.flatMap(d => Object.keys(d.kullanim || {})))) {
+      const l = hepsi.filter(d => d.kullanim && d.kullanim[id]), ar = l.length > 1 ? l.map(d => aralikCoz(d.aralik && d.aralik[id], TUR[2][2])) : [];
+      for (const [tur, d, bas] of TUR) {
+        const sn = l.map(x => x.kullanim[id][tur]).filter(k => k && k[0] === d).map(k => k[1]);
+        if (sn.length) (c[id] = c[id] || {})[tur] = [d, tekil(sn, sn.length > 1 ? fazla(ar, bas) : 0)];
+      }
+    }
+    return c;
+  }
+  /** Fazlası düşülmüş toplam; en çok sayan cihazın altına inmez. */
+  const tekil = (sn, fazlasi) => Math.max(0, ...sn, sn.reduce((n, x) => n + x, 0) - fazlasi);
   const izinSayisi = (kendi, digerleri, id, gun) => [kendi, ...digerleri.map(d => d.izinSayi || {})].reduce((n, s) => n + (s[id] && s[id][0] === gun ? s[id][1] : 0), 0);
   /** Kilit yalnız uzar: bütün cihazların süren kilitlerinin birleşimi. */
   function kilitBirles(kilitler, t) {
@@ -113,15 +152,18 @@ const Esitle = (() => {
     }
     return c;
   }
-  /** Bir günün özeti. Tarayıcıdaki site süreleri bilgisayar programlarının içindedir; iki kez toplanmaz. */
+  /** Bir günün özeti. Tarayıcıdaki site süreleri bilgisayar programlarının içindedir; iki kez toplanmaz.
+      Cihazların aynı anda kullanıldığı süre de bir kez eklenir; ortak: telefonla bilgisayarın birlikte kullanıldığı saniye. */
   function ekranOzet(kayitlar, gun) {
-    const top = tur => kayitlar.filter(k => k.tur === tur).reduce((n, k) => n + Object.values(k.ekran && k.ekran[gun] || {}).reduce((x, y) => x + y, 0), 0);
-    const telefon = top("telefon"), bilgisayar = Math.max(top("bilgisayar"), top("tarayici")), m = new Map();
+    const sec = (...tur) => kayitlar.filter(k => tur.includes(k.tur)), ar = l => l.map(k => aralikCoz(k.ekranAralik && k.ekranAralik[gun]));
+    const top = l => tekil(l.map(k => Object.values(k.ekran && k.ekran[gun] || {}).reduce((x, y) => x + y, 0)), fazla(ar(l)));
+    const telefon = top(sec("telefon")), bilgisayar = Math.max(top(sec("bilgisayar")), top(sec("tarayici"))), m = new Map();
+    const toplam = tekil([telefon, bilgisayar], fazla([aralikBirles(ar(sec("telefon"))), aralikBirles(ar(sec("bilgisayar", "tarayici")))]));
     for (const k of kayitlar) for (const [h, sn] of Object.entries(k.ekran && k.ekran[gun] || {})) {
-      const ad = h === "diger" ? "Diğer" : k.adlar && k.adlar[h] || h, an = k.tur + " " + ad, x = m.get(an) || { ad, tur: k.tur, sn: 0 };
+      const ad = h === "diger" ? "Diğer" : k.adlar && k.adlar[h] || h, an = k.tur + " " + ad, x = m.get(an) || { ad, tur: k.tur, kimlik: h, sn: 0 };
       x.sn += sn; m.set(an, x);
     }
-    return { telefon, bilgisayar, toplam: telefon + bilgisayar, liste: [...m.values()].sort((a, b) => b.sn - a.sn) };
+    return { telefon, bilgisayar, toplam, ortak: telefon + bilgisayar - toplam, liste: [...m.values()].sort((a, b) => b.sn - a.sn) };
   }
 
   /* ---- Tur ---- */
@@ -209,9 +251,9 @@ const Esitle = (() => {
   }
   /** Ekran süresi sayfasının verisi: bu cihaz + öbürleri, son 7 gün. */
   function ekranVeri(kendi, digerleri, t, gunBas) {
-    return { gunler: Array.from({ length: 7 }, (_, i) => K.donem("gun", t - (6 - i) * 864e5, gunBas)), kayitlar: [kendi, ...digerleri.map(({ id, ad, tur, adlar, ekran }) => ({ id, ad, tur, adlar, ekran }))] };
+    return { gunler: Array.from({ length: 7 }, (_, i) => K.donem("gun", t - (6 - i) * 864e5, gunBas)), kayitlar: [kendi, ...digerleri.map(({ id, ad, tur, adlar, ekran, ekranAralik }) => ({ id, ad, tur, adlar, ekran, ekranAralik }))] };
   }
 
-  return { servis, ekranVeri, sunucuCoz, kodUret, kodCoz, anahtarlar, sifrele, coz, ayni, ayarBirles, toplam, izinSayisi, kilitBirles, ekranEkle, ekranGonder, ekranOzet, sira, yeni, tur, hataMetni };
+  return { servis, ekranVeri, sunucuCoz, kodUret, kodCoz, anahtarlar, sifrele, coz, ayni, ayarBirles, aralikEkle, aralikGonder, toplam, izinSayisi, kilitBirles, ekranEkle, ekranGonder, ekranOzet, sira, yeni, tur, hataMetni };
 })();
 if (typeof module !== "undefined") module.exports = Esitle;

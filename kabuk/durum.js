@@ -33,10 +33,10 @@
       v.yeni ? el("section", { className: "uyari" }, el("h2", {}, `Yeni sürüm: ${v.yeni}`), el("p", {}, "Ayarların ve sürelerin korunur."), el("button", { className: "dugme ana", disabled: v.asama === "iniyor", onclick: async e => { e.target.disabled = true; await iste("surumKur"); ciz(true); } }, v.asama === "iniyor" ? "İniyor…" : v.asama === "hazir" ? "Kur ve yeniden başlat" : "Güncelle")) : null,
       o.koruma ? el("section", {}, el("p", {}, o.koruma.neden === "kilit" ? `Kilit açık. Bitiş: ${saatYaz(o.koruma.bitis)}.` : `“${o.koruma.ad}” engeli sürerken ayarlar kilitli. Açılış: ${saatYaz(o.koruma.bitis)}.`)) : null,
       el("section", {}, el("h2", {}, "Gruplar"), bos ? el("p", { className: "soluk" }, "Açık bir grubun yok. Ayarlar'dan uygulama ve site seçip grubu aç ya da başka cihazındaki eşitleme koduyla bağlan.") : null,
-        o.gruplar.map(g => el("div", { className: "grup" },
-          el("div", { className: "satir" }, el("b", { className: "esne" }, g.ad), el("span", { className: "soluk" }, grupDurumu(g))),
+        o.gruplar.map(g => el("div", { className: "grup" }, harf(g.ad), el("div", { className: "esne" },
+          el("div", { className: "satir" }, el("b", { className: "esne" }, g.ad), el("span", { className: "soluk kucuk sure" }, grupDurumu(g))),
           g.sinirDk && g.acik ? el("div", { className: "cubuk" }, el("i", { style: `width:${Math.min(100, g.donemde / g.sinirDk / .6)}%` })) : null,
-          el("p", { className: "soluk kucuk" }, `Bugün ${Kurallar.sure(g.gun)}, bu hafta ${Kurallar.sure(g.hafta)}`)))),
+          el("p", { className: "soluk kucuk" }, `Bugün ${Kurallar.sure(g.gun)}, bu hafta ${Kurallar.sure(g.hafta)}`))))),
       o.gruplar.length ? kilitBolumu(o) : null];
     document.getElementById("icerik").replaceChildren(...c.filter(Boolean));
   }

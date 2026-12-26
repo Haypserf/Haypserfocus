@@ -1,22 +1,30 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Haypserfocus</title><link rel="stylesheet" href="stil.css">
 <style>
-body{width:370px;background:var(--m10);font-size:14px}
-header{padding:14px 16px 10px;position:sticky;top:0;background:var(--m10);z-index:2}
+body{width:370px;font-size:14px}
+header,footer{background:var(--m9);position:sticky;z-index:2}
+header{top:0;padding:10px 14px;gap:9px}
+header img{width:22px}
 header h1{font-size:16px;font-weight:650}
-section{padding:12px 16px;border-top:1px solid var(--m9)}
-h2{font-size:14px;font-weight:650;margin-bottom:6px}
+section{padding:13px 16px}
+section+section{border-top:1px solid var(--m9)}
+h2{font-size:14px;font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
 h3{font-size:13px;font-weight:600;color:var(--m3);margin:14px 0 2px}
-.grup{padding:7px 0}.grup .cubuk{margin-top:6px}
-select,input[type=number]{padding:6px 8px}
-input[type=number]{width:70px}
+.grup{display:flex;gap:11px;padding:7px 0}
+.grup .satir{align-items:baseline}
+.grup .esne{font-weight:500;overflow-wrap:anywhere}
+.grup .cubuk{margin-top:7px}
+.grup .harf{width:28px;height:28px;border-radius:8px;font-size:13px}
+.grup>div{align-self:center}
+select,input[type=number]{padding:6px 9px}
+input[type=number]{width:66px}
 
 .anahtar{padding:5px 8px;margin:0 -8px}
-footer{padding:10px 16px 12px;border-top:1px solid var(--m9);position:sticky;bottom:0;background:var(--m10)}
-#guc{padding:0;margin:0}#guc:hover{background:none}
+footer{bottom:0;padding:10px 16px}
+#guc{padding:0;margin:0;gap:7px;align-items:center;font-size:12px}#guc:hover{background:none}#guc input{margin:0}
 </style></head>
 <body>
-<header class="satir"><h1 class="esne">Haypserfocus</h1><div id="gucyer"></div></header>
+<header class="satir"><img src="../simge/simge.svg" alt=""><h1>Haypserfocus</h1><div id="gucyer"></div><span class="esne"></span><button class="dugme yuvarlak disli" id="ayarlar" title="Ayarlar"><span class="gizli">Ayarlar</span></button></header>
 <div id="icerik"></div>
-<footer class="satir"><button class="dugme esne" id="ayarlar">Ayarlar</button><button class="dugme esne" id="ekran">Ekran süresi</button></footer>
+<footer class="satir"><button class="dugme esne" id="ekran">Ekran süresi</button></footer>
 <script src="../ortak/tarayici.js"></script><script src="../ortak/kurallar.js"></script><script src="../ortak/ozellikler.js"></script><script src="../ortak/ayar.js"></script><script src="ortak.js"></script><script src="pencere.js"></script></body></html>

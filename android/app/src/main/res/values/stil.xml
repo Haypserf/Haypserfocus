@@ -5,14 +5,15 @@
     <color name="m2">#45BDE5</color>
     <color name="m3">#3DA8CC</color>
     <color name="m7">#1E5466</color>
+    <color name="m8">#173F4C</color>
     <color name="m9">#0F2A33</color>
     <color name="m10">#071519</color>
     <color name="m11">#000000</color>
     <style name="Tema" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/m11</item>
-        <item name="android:colorBackground">@color/m11</item>
-        <item name="android:statusBarColor">@color/m11</item>
-        <item name="android:navigationBarColor">@color/m11</item>
+        <item name="android:windowBackground">@color/m10</item>
+        <item name="android:colorBackground">@color/m10</item>
+        <item name="android:statusBarColor">@color/m10</item>
+        <item name="android:navigationBarColor">@color/m10</item>
         <item name="android:colorAccent">@color/m1</item>
     </style>
 </resources>

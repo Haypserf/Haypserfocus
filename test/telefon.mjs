@@ -15,7 +15,7 @@ await b.addInitScript(() => {
   const D = localStorage, U = [["com.instagram.android", "Instagram"], ["com.google.android.youtube", "YouTube"], ["com.zhiliaoapp.musically", "TikTok"], ["com.whatsapp", "WhatsApp"], ...Array.from({ length: 20 }, (_, i) => ["a.b" + i, "Uygulama " + i])];
   globalThis.Kopru = {
     ayarOku: () => D.getItem("ayar"), ayarYaz: j => D.setItem("ayar", j), durum: () => D.getItem("izin") || '{"izin":false,"calisiyor":false}',
-    uygulamalar: () => JSON.stringify(U.map(([paket, ad]) => ({ paket, ad }))), simge: () => null, disaAktar: m => D.setItem("yedek", m), erisilebilirlikAc: () => D.setItem("acildi", 1), uygulamaBilgisiAc() {},
+    uygulamalar: () => JSON.stringify(U.map(([paket, ad]) => ({ paket, ad }))), simge: p => p.startsWith("com.") ? "../simge/simge.svg" : null, disaAktar: m => D.setItem("yedek", m), erisilebilirlikAc: () => D.setItem("acildi", 1), uygulamaBilgisiAc() {},
     iste: s => {
       const m = JSON.parse(s), a = JSON.parse(D.getItem("ayar") || '{"gruplar":[]}'), kilit = JSON.parse(D.getItem("kilit") || "null");
       if (m.islem === "surum" || m.islem === "surumDenetle") return JSON.stringify({ surum: "1.3.0", yeni: D.getItem("yeni"), asama: "", hata: "", yontem: "kur" });
@@ -55,7 +55,7 @@ try {
 
   await s.getByRole("link", { name: "Eşitleme" }).click(); await s.getByRole("heading", { name: "Eşitleme", exact: true }).waitFor(); await s.getByLabel("Eşitleme kodu").fill("yanlış"); await s.getByRole("button", { name: "Bağlan", exact: true }).click(); await s.getByText("Bu bir eşitleme kodu değil.").waitFor(); await tasma("eşitleme"); await cek("6-esitleme");
   await s.getByLabel("Eşitleme kodu").fill("dogru"); await s.getByRole("button", { name: "Bağlan", exact: true }).click(); await s.getByText("10 dk önce").waitFor(); await tasma("eşitli"); await cek("7-esitli");
-  await ac("ekran.html"); await s.getByText("En çok kullanılanlar").waitFor(); await tasma("ekran"); assert((await s.locator("#toplam").textContent()) === "2 sa 50 dk", await s.locator("#toplam").textContent()); await cek("8-ekran");
+  await ac("ekran.html"); await s.getByText("En çok kullanılanlar").waitFor(); await tasma("ekran"); await s.locator(".kalem", { hasText: "Instagram" }).locator("img.logo").waitFor(); assert(await s.locator(".kalem .harf").count() > 0, "logosu olmayanda harf kalır"); assert((await s.locator("#toplam").textContent()) === "2 sa 50 dk", await s.locator("#toplam").textContent()); await cek("8-ekran");
   await ac("durum.html"); await s.getByText("26 dk kaldı").or(s.getByText("27 dk kaldı")).first().waitFor(); await tasma("durum"); await cek("4-durum");
   await s.evaluate(() => { localStorage.yeni = "1.4.0"; }); await s.getByText("Yeni sürüm: 1.4.0").waitFor(); await cek("9-guncelle"); await s.getByRole("button", { name: "Güncelle" }).click(); assert.equal(await s.evaluate(() => localStorage.kuruldu), "1"); await s.evaluate(() => { localStorage.removeItem("yeni"); });
   await s.getByRole("button", { name: "Kilitle" }).click(); await s.getByRole("button", { name: "Emin misin?" }).click(); await s.getByText("Kilit açık.").waitFor(); await cek("5-kilit");

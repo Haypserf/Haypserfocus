@@ -16,6 +16,8 @@ object Esitle {
     private const val GUN_SAKLA = 35
     private const val GUN_GONDER = 8
     private const val HEDEF_GONDER = 60
+    private const val ARALIK_COK = 1000
+    private const val ARALIK_GONDER = 15000
     class Hata(mesaj: String) : Exception(mesaj)
     class Anahtarlar(val sunucu: String, val sifre: ByteArray, val jeton: String)
 
@@ -96,12 +98,48 @@ object Esitle {
         return c.put("gruplar", l)
     }
 
+    /* ---- Aralıklar: iki cihaz aynı anda sayarsa o süre bir kez eklenir. Biçim esitle.js'te anlatılır. ---- */
+    private class Aralik(val bas: Long, var bit: Long)
+    private fun aralikCoz(l: List<Long>?, alt: Long = 0): List<Aralik> {
+        val c = ArrayList<Aralik>(); var x = 0L
+        if (l != null) for (i in 0 until l.size - 1 step 2) { val a = x + l[i]; x = a + l[i + 1]; if (x > a && x > alt) c += Aralik(a, x) }
+        return c
+    }
+    private fun aralikYaz(c: List<Aralik>): MutableList<Long> { var x = 0L; return c.flatMapTo(ArrayList()) { a -> listOf(a.bas - x, a.bit - a.bas).also { x = a.bit } } }
+    /** t anında biten "gecen" saniyeyi kap[ad] listesine ekler; kesintisiz süre son aralığı uzatır. */
+    fun aralikEkle(kap: MutableMap<String, MutableList<Long>>, ad: String, t: Long, gecen: Double) {
+        val l = kap.getOrPut(ad) { ArrayList() }; val bas = Math.round((t - gecen * 1000) / 1000); val bit = Math.round(t / 1000.0); val son = l.sum()
+        if (l.isNotEmpty() && Math.abs(bas - son) <= 1) { l[l.size - 1] += maxOf(0L, bit - son); return }
+        for (k in kap.keys.toList()) { val c = aralikCoz(kap[k], bit - GUN_GONDER * 86400L).takeLast(ARALIK_COK - 1); if (c.isNotEmpty() || k == ad) kap[k] = aralikYaz(c) else kap.remove(k) }
+        kap.getValue(ad).let { it += bas - it.sum(); it += bit - bas }
+    }
+    /** Kayıt sunucunun sınırını aşmasın: çok grupta her birinin yalnız en yeni aralıkları gider. */
+    fun aralikGonder(kap: Map<String, List<Long>>) = JSONObject().also { o ->
+        val pay = minOf(ARALIK_COK, ARALIK_GONDER / maxOf(1, kap.size))
+        for ((k, l) in kap) aralikYaz(aralikCoz(l).takeLast(pay)).let { if (it.isNotEmpty()) o.put(k, JSONArray(it)) }
+    }
+    /** Cihazların aynı anda saydığı, düz toplamda fazladan duran saniye; alt'tan öncesi kırpılır. */
+    private fun fazla(listeler: List<List<Aralik>>, alt: Long): Long {
+        if (listeler.count { it.isNotEmpty() } < 2) return 0
+        var n = 0L; var son = alt
+        for (a in listeler.flatten().sortedBy { it.bas }) {
+            val bas = maxOf(a.bas, alt); if (a.bit <= bas) continue
+            n += a.bit - bas - maxOf(0L, a.bit - maxOf(bas, son)); son = maxOf(son, a.bit)
+        }
+        return n
+    }
+
     /* ---- Ortak sayım ---- */
-    fun toplam(kendi: Map<String, Map<String, Kullanim>>, digerleri: List<Durum>, t: Long, gunBas: Int): HashMap<String, MutableMap<String, Kullanim>> {
-        val c = HashMap<String, MutableMap<String, Kullanim>>(); val donemler = listOf("saat", "gun", "hafta").associateWith { Kurallar.donem(it, t, gunBas) }
-        for (kul in listOf(kendi) + digerleri.map { it.kullanim }) for ((id, k) in kul) for ((tur, d) in donemler) {
-            val x = k[tur] ?: continue
-            if (x.donem == d) c.getOrPut(id) { HashMap() }.getOrPut(tur) { Kullanim(d, 0.0) }.sn += x.sn
+    /** Aynı anda sayılan süre bir kez eklenir; sonuç en çok sayan cihazın altına inmez. */
+    fun toplam(kendi: Durum, digerleri: List<Durum>, t: Long, gunBas: Int): HashMap<String, MutableMap<String, Kullanim>> {
+        val c = HashMap<String, MutableMap<String, Kullanim>>(); val hepsi = listOf(kendi) + digerleri
+        val donemler = listOf("saat", "gun", "hafta").map { Triple(it, Kurallar.donem(it, t, gunBas), Kurallar.donemBas(it, t, gunBas) / 1000) }
+        for (id in hepsi.flatMapTo(LinkedHashSet()) { it.kullanim.keys }) {
+            val l = hepsi.filter { id in it.kullanim }; val ar = if (l.size > 1) l.map { aralikCoz(it.aralik[id], donemler[2].third) } else emptyList()
+            for ((tur, d, bas) in donemler) {
+                val sn = l.mapNotNull { it.kullanim.getValue(id)[tur]?.takeIf { k -> k.donem == d }?.sn }
+                if (sn.isNotEmpty()) c.getOrPut(id) { HashMap() }[tur] = Kullanim(d, maxOf(sn.max(), sn.sum() - if (sn.size > 1) fazla(ar, bas) else 0))
+            }
         }
         return c
     }

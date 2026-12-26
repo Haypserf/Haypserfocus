@@ -42,6 +42,19 @@ test("açılış zamanı", () => {
   assert.equal(K.acilis(G({ gunler: [1] }), bos, t), T(22,0,0));
   assert.equal(K.acilis(G({ sinirDk: 1, sinirTur: "hafta" }), { ...bos, kullanim: { g: { hafta: [K.donem("hafta", t), 99] } } }, t), T(28,0,0));
 });
+test("aynı anda iki cihazda sayılan süre bir kez eklenir", () => {
+  const E = createRequire(import.meta.url)("../eklenti/ortak/esitle.js"), bas = new Date(2026, 11, 21, 10, 0).getTime(), gun = K.donem("gun", bas);
+  const cihaz = (tur, ...bolum) => { const d = { tur, kullanim: {}, aralik: {}, ekran: {}, ekranAralik: {} }; for (const [a, b] of bolum) for (let s = a; s < b; s++) { const t = bas + (s + 1) * 1000; d.kullanim.g = { gun: [gun, ((d.kullanim.g || {}).gun || [0, 0])[1] + 1] }; E.aralikEkle(d.aralik, "g", t, 1); E.ekranEkle(d.ekran, gun, "x", 1); E.aralikEkle(d.ekranAralik, gun, t, 1); } return d; };
+  const top = (k, ...d) => E.toplam(k.kullanim, d, bas + 5e6, 0, k.aralik).g.gun[1], ekran = (...l) => E.ekranOzet(l, gun);
+  const tel = cihaz("telefon", [0, 600]), pc = cihaz("bilgisayar", [300, 900]), zen = cihaz("tarayici", [300, 900]), sonra = cihaz("telefon", [2000, 2100]);
+  assert.equal(top(tel, pc, zen), 900); assert.equal(top(tel, sonra), 700); assert.equal(top(tel, structuredClone(tel)), 600);
+  assert.deepEqual((({ telefon, bilgisayar, toplam, ortak }) => ({ telefon, bilgisayar, toplam, ortak }))(ekran(tel, pc, zen)), { telefon: 600, bilgisayar: 600, toplam: 900, ortak: 300 });
+  // Aralık göndermeyen eski sürüm: süre kaybolmaz, eskisi gibi toplanır.
+  const eski = { ...pc, aralik: undefined, ekranAralik: undefined }; assert.equal(top(tel, eski), 1200); assert.equal(ekran(tel, eski).toplam, 1200);
+  // Çok sayıda kısa aralık sunucu sınırını (300 KB, base64) aşmaz.
+  const kap = {}; for (let g = 0; g < 40; g++) kap["g" + g] = Array.from({ length: 2000 }, (_, i) => i ? 3000 : 1.8e9); assert(JSON.stringify(E.aralikGonder(kap)).length < 170000);
+  const u = {}; for (let i = 0; i < 1500; i++) E.aralikEkle(u, "g", bas + i * 10000, 1); assert.equal(u.g.length, 2000);
+});
 test("Android vakaları güncel", async () => {
   const v = await import("./vakalar.mjs"); assert.equal(readFileSync(v.yol, "utf8"), await v.uret(), "node test/vakalar.mjs çalıştır");
 });

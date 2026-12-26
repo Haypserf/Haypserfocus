@@ -93,6 +93,15 @@ const Kurallar = (() => {
     return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   }
 
+  /** Dönemin başladığı an (ms). */
+  function donemBas(tur, t, gunBas = 0) {
+    const d = new Date(t);
+    if (tur === "saat") return d.setMinutes(0, 0, 0);
+    d.setHours(d.getHours() - gunBas);
+    if (tur === "hafta") d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d.setHours(gunBas, 0, 0, 0);
+  }
+
   const sinirSn = g => Math.max(0, (Number(g.sinirDk) || 0) * 60);
 
   function kullanilan(g, kul, t, gunBas) {
@@ -148,6 +157,6 @@ const Kurallar = (() => {
     return s ? `${s} sa ${d} dk` : d ? `${d} dk` : `${sn} sn`;
   };
 
-  return { GUN_AD, satirCoz, eslesir, saatCoz, saatIcinde, donem, sinirSn, kullanilan, sayar, karar, acilis, duz, kelimeler, sure };
+  return { GUN_AD, satirCoz, eslesir, saatCoz, saatIcinde, donem, donemBas, sinirSn, kullanilan, sayar, karar, acilis, duz, kelimeler, sure };
 })();
 if (typeof module !== "undefined") module.exports = Kurallar;

@@ -9,7 +9,7 @@ try {
   const g = spawnSync(process.env.GRADLE || "./gradlew", [...process.argv.slice(2), ":cekirdek:test", "--tests", "*EsitleTest*", "--rerun", "--console=plain"], { cwd: fileURLToPath(new URL("../android/", import.meta.url)), env: { ...process.env, ESITLE_KOD: st.kod }, encoding: "utf8", shell: process.platform === "win32" });
   if (g.status !== 0) { console.error((g.stdout + g.stderr).slice(-4000)); process.exitCode = 1; throw new Error("Kotlin tarafı kaldı"); }
   a = await E.tur(st, a, kayit); const [tel] = Object.values(st.digerleri);
-  assert.equal(tel.ad, "Deneme telefonu"); assert.equal(E.toplam(kayit.kullanim, [tel], t).s.gun[1], 1802); assert.deepEqual(tel.ekran[gun], { "com.x": 12 }); assert.equal(tel.adlar["com.x"], "X");
+  assert.equal(tel.ad, "Deneme telefonu"); assert.equal(E.toplam(kayit.kullanim, [tel], t).s.gun[1], 1802); assert.deepEqual(tel.ekran[gun], { "com.x": 12 }); assert.equal(tel.adlar["com.x"], "X"); assert(tel.aralik.s.length >= 2 && tel.ekranAralik[gun].length >= 2);
   assert.deepEqual(a.gruplar.map(g => [g.id, g.ad]), [["s", "Sosyal"], ["yalniz", "Yalnız telefonda"]]); assert.deepEqual(a.gruplar[0].uygulamalar, ["com.x"]);
   assert.deepEqual(E.kilitBirles([tel.kilit], t).gruplar, ["yalniz"]); console.log("telefon ile bilgisayar eşitlendi");
 } finally { await kapat(); }

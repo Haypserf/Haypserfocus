@@ -30,7 +30,7 @@ class AnaEkran : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         web = WebView(this).apply {
-            setBackgroundColor(getColor(R.color.m11))
+            setBackgroundColor(getColor(R.color.m10))
             settings.javaScriptEnabled = true
             settings.allowContentAccess = true
             settings.textZoom = 100

@@ -41,8 +41,12 @@ class Durum(o: JSONObject = JSONObject()) {
     val izin = HashMap<String, Long>()
     val izinSayi = HashMap<String, Pair<String, Int>>()
     var kilit: Kilit? = null
+    /** Sayılan sürenin saniye aralıkları (Esitle.aralikCoz): gruba göre ve ekran süresi için güne göre */
+    val aralik = HashMap<String, MutableList<Long>>()
+    val ekranAralik = HashMap<String, MutableList<Long>>()
 
     init {
+        for ((ad, kap) in listOf("aralik" to aralik, "ekranAralik" to ekranAralik)) o.optJSONObject(ad)?.let { k -> for (id in k.keys()) k.optJSONArray(id)?.let { l -> kap[id] = (0 until l.length()).mapTo(ArrayList()) { l.optLong(it) } } }
         o.optJSONObject("kullanim")?.let { k -> for (id in k.keys()) k.optJSONObject(id)?.let { g ->
             kullanim[id] = HashMap<String, Kullanim>().also { for (tur in g.keys()) g.optJSONArray(tur)?.let { d -> it[tur] = Kullanim(d.optString(0), d.optDouble(1, 0.0)) } }
         } }
@@ -55,6 +59,7 @@ class Durum(o: JSONObject = JSONObject()) {
         put("kullanim", JSONObject().also { k -> for ((id, g) in kullanim) k.put(id, JSONObject().also { for ((tur, x) in g) it.put(tur, JSONArray().put(x.donem).put(x.sn)) }) })
         put("izin", JSONObject().also { for ((id, t) in izin) it.put(id, t) })
         put("izinSayi", JSONObject().also { for ((id, x) in izinSayi) it.put(id, JSONArray().put(x.first).put(x.second)) })
+        for ((ad, kap) in listOf("aralik" to aralik, "ekranAralik" to ekranAralik)) put(ad, JSONObject().also { for ((id, l) in kap) it.put(id, JSONArray(l)) })
         kilit?.let { put("kilit", JSONObject().put("bitis", it.bitis).put("gruplar", JSONArray(it.gruplar.toList()))) }
     }
 }

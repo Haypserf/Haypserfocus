@@ -20,7 +20,7 @@ Gizli pencerede de çalışması için tarayıcının eklenti ayarından izin ge
 ## Android uygulaması
 
 - Bilgisayardaki ayarlar "Genel → Yedek" ile taşınır. Eski yedeklerde uygulama seçimi olmaz; telefonda seçilenler korunur. Kullanım süreleri yalnız eşitleme açıksa paylaşılır.
-- Erişilebilirlik izniyle açık uygulamanın adı ve tarayıcının adres çubuğu okunur. `INTERNET` izni yalnız eşitleme içindir.
+- Erişilebilirlik izniyle açık uygulamanın adı ve tarayıcının adres çubuğu okunur. `INTERNET` izni eşitleme ve güncelleme içindir.
 - Site engeli `AdresCubugu.kt` içindeki tarayıcılarda çalışır (Chrome, Firefox, Samsung, Brave, Edge, Opera, Vivaldi, DuckDuckGo…). Adresin yalnız alan adını gösteren tarayıcıda `youtube.com/shorts` gibi bölüm kuralları işlemez. Listede olmayan tarayıcıyı gruba uygulama olarak ekle. Adres çubuğu kimlikleri henüz gerçek tarayıcılarda tek tek denenmedi; site engeli bir tarayıcıda çalışmıyorsa ilk bakılacak yer burası.
 - Uygulamaların içindeki bölümler (Reels, Shorts) gizlenmez. İzin kapatılırsa ya da uygulama silinirse engel de biter.
 - İmza anahtarı depoda durmaz (GitHub gizli değişkenleri). Kaybolursa telefonlar yeni sürümü güncelleme olarak kabul etmez, yedeğini sakla. Yerelde derlenen APK deneme anahtarıyla imzalanır.
@@ -44,6 +44,7 @@ Windows yeni sürümü indirir, düğmeyle ya da bilgisayar boştayken kurar. An
 ## Eşitleme
 
 - Tarayıcı ve Windows 30, telefon 45 saniyede bir eşitlenir (telefonda ekran açıkken). İki cihaz aynı anda kullanılırsa sınır bu kadar geç fark edilebilir.
+- İki cihaz aynı anda sayarsa o süre sınıra ve ekran süresi toplamına bir kez eklenir. Bunun için iki cihazda da bu özelliğin olduğu sürüm gerekir; eski sürümün süresi olduğu gibi toplanır.
 - Çakışan ayarlar alan alan birleştirilir; aynı alan iki yerde değiştiyse son eşitlenen kalır. Süren kilit birleşir ve yalnız uzar.
 - Gizli penceredeki siteler ekran süresine yazılmaz.
 
