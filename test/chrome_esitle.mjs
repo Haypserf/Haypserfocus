@@ -1,7 +1,7 @@
 /* İki ayrı Chrome profili yerel sunucu üzerinden eşitlenir: node test/chrome_esitle.mjs <görüntü klasörü> */
-import http from "node:http"; import { mkdirSync } from "node:fs"; import { join } from "node:path"; import { ac, bak, bekle, uyku, sonuc } from "./chrome.mjs"; import { sunucuAc } from "./sunucu.mjs";
+import http from "node:http"; import { mkdirSync, readFileSync } from "node:fs"; import { join } from "node:path"; import { ac, bak, bekle, uyku, sonuc } from "./chrome.mjs"; import { sunucuAc } from "./sunucu.mjs";
 const cikti = process.argv[2]; if (!cikti) { console.error("görüntü klasörü ver"); process.exit(1); } mkdirSync(cikti, { recursive: true });
-const srv = http.createServer((q, y) => { y.setHeader("Content-Type", "text/html"); y.end("<h1>site</h1>"); }); await new Promise(r => srv.listen(0, "127.0.0.1", r));
+const srv = http.createServer((q, y) => { if (q.url === "/favicon.ico") { y.setHeader("Content-Type", "image/png"); y.end(readFileSync(new URL("../eklenti/simge/32.png", import.meta.url))); return; } y.setHeader("Content-Type", "text/html"); y.end("<h1>site</h1>"); }); await new Promise(r => srv.listen(0, "127.0.0.1", r));
 const P = srv.address().port, u = h => `http://${h}.test:${P}/`, arg = ["--host-resolver-rules=MAP *.test 127.0.0.1", "--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"];
 const [{ url, kapat }, A, B] = await Promise.all([sunucuAc(), ac(arg), ac(arg)]);
 const sayfa = async x => { const s = await x.b.newPage(); s.on("pageerror", e => x.hatalar.push(e.message)); return s; };
@@ -34,5 +34,6 @@ try {
   // Ekran süresi: iki cihazın toplamı.
   await A.sw.evaluate(() => { const t = Date.now(); for (let i = 1; i < 7; i++) ekran[Kurallar.donem("gun", t - i * 864e5, 0)] = { "youtube.com": 3000 * i % 7000 + 900, "x.com": 1500, "github.com": 700 * i }; Object.assign(ekran[Kurallar.donem("gun", t, 0)], { "youtube.com": 4300, "github.com": 2500, "x.com": 900 }); });
   await a.setViewport({ width: 900, height: 1050 }); await a.goto(A.KOK + "sayfalar/ekran.html"); await uyku(500); const m = await metin(a); bak("ekran süresi görünür", m.includes("ortak.test") && m.includes("youtube.com") && m.includes("Bütün cihazlar"), m); await a.screenshot({ path: join(cikti, "ekran.png") });
+  bak("site logosu görünür", await a.evaluate(() => [...document.querySelectorAll(".kalem")].some(k => k.textContent.includes(".test") && k.querySelector("img.logo.site") && k.querySelector("img").naturalWidth > 16)), await A.sw.evaluate(() => Object.keys(simgeler || {})));
   bak("hata yok", !A.hatalar.length && !B.hatalar.length, [A.hatalar, B.hatalar]);
 } finally { await Promise.all([A.b.close(), B.b.close(), kapat()]); srv.close(); sonuc(); }

@@ -160,7 +160,7 @@ const Esitle = (() => {
     const telefon = top(sec("telefon")), bilgisayar = Math.max(top(sec("bilgisayar")), top(sec("tarayici"))), m = new Map();
     const toplam = tekil([telefon, bilgisayar], fazla([aralikBirles(ar(sec("telefon"))), aralikBirles(ar(sec("bilgisayar", "tarayici")))]));
     for (const k of kayitlar) for (const [h, sn] of Object.entries(k.ekran && k.ekran[gun] || {})) {
-      const ad = h === "diger" ? "Diğer" : k.adlar && k.adlar[h] || h, an = k.tur + " " + ad, x = m.get(an) || { ad, tur: k.tur, sn: 0 };
+      const ad = h === "diger" ? "Diğer" : k.adlar && k.adlar[h] || h, an = k.tur + " " + ad, x = m.get(an) || { ad, tur: k.tur, kimlik: h, sn: 0 };
       x.sn += sn; m.set(an, x);
     }
     return { telefon, bilgisayar, toplam, ortak: telefon + bilgisayar - toplam, liste: [...m.values()].sort((a, b) => b.sn - a.sn) };

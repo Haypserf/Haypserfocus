@@ -13,7 +13,7 @@ def chrome(m):
     for k in ("browser_specific_settings", "web_accessible_resources", "author"): del m[k]
     m["minimum_chrome_version"] = "120"
     m["host_permissions"] = ["<all_urls>"]
-    m["permissions"] = [{"menus": "contextMenus"}.get(p, p) for p in m["permissions"] if p not in ("<all_urls>", "webRequest", "webRequestBlocking")] + ["alarms"]
+    m["permissions"] = [{"menus": "contextMenus"}.get(p, p) for p in m["permissions"] if p not in ("<all_urls>", "webRequest", "webRequestBlocking")] + ["alarms", "favicon"]
     m["background"] = {"service_worker": "arka/arka.js"}
     m["action"] = {k: v for k, v in m.pop("browser_action").items() if k != "default_area"}
     return m

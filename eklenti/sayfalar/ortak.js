@@ -12,6 +12,13 @@ const el = (ad, oz = {}, ...cocuk) => {
 };
 /** Liste satırındaki süs simgesi: adın ilk harfi. Ekran okuyucu atlar. */
 const harf = ad => el("span", { className: "harf", "aria-hidden": "true" }, ([...ad.trim()][0] || "?").toLocaleUpperCase("tr"));
+/** Uygulama ya da site logosu; kaynak: resim adresi, sözü ya da boş. Gelene kadar ve gelmezse harf durur. */
+const logo = (ad, kaynak, ek = "") => {
+  const h = harf(ad), koy = u => { if (!u) return h; const i = el("img", { className: "logo " + ek, src: u, alt: "", onerror: () => i.replaceWith(h) }); return i; };
+  if (!kaynak || typeof kaynak === "string") return koy(kaynak);
+  kaynak.then(u => { if (u) h.replaceWith(koy(u)); }, () => {});
+  return h;
+};
 const iste = (islem, ek = {}) => browser.runtime.sendMessage({ islem, ...ek });
 const anahtar = (ad, deger, degisti, { ipucu, kapali, kimlik } = {}) =>
   el("label", { className: "anahtar" },

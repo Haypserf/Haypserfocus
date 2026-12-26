@@ -125,7 +125,7 @@ async function tik() {
   // 5 sn'den uzun boşluk uyku/askı demektir, sayılmaz. Boştayken yalnız ses çalıyorsa sayılır.
   if (s && /^https?:/.test(s.url || "") && gecen > 0 && gecen < 5 && (!bosta || s.audible)) {
     // Gizli pencerede gezilen site adı kaydedilmez.
-    if (!s.incognito) { const gun = Kurallar.donem("gun", t, ayar.gunBas); Esitle.ekranEkle(ekran, gun, new URL(s.url).hostname.replace(/^(www|m)\./, ""), gecen); Esitle.aralikEkle(durum.ekranAralik, gun, t, gecen); kirli = true; }
+    if (!s.incognito) { const gun = Kurallar.donem("gun", t, ayar.gunBas), site = new URL(s.url).hostname.replace(/^(www|m)\./, ""); simgeAl(site, s, t).catch(() => {}); Esitle.ekranEkle(ekran, gun, site, gecen); Esitle.aralikEkle(durum.ekranAralik, gun, t, gecen); kirli = true; }
     for (const g of ayar.gruplar) {
       if (!Kurallar.sayar(g, t) || !Kurallar.eslesir(g.siteler, s.url)) continue;
       const k = durum.kullanim[g.id] = durum.kullanim[g.id] || {};
@@ -151,6 +151,24 @@ hazir.then(esitle);
 setInterval(() => { if (Date.now() - esitSon >= (bosta ? 300000 : 29000)) esitle(); }, 10000);
 // Arka plandaki sekmeler: engel saati gelince onlar da kapanır (ör. arkada çalan yayın).
 setInterval(async () => { await hazir; for (const s of await browser.tabs.query({})) if (!s.discarded) denetle(s.id, s.url); }, 5000);
+
+/* Site simgeleri: ekran süresi sayfası için tarayıcının kendi kaydından alınır, siteye ya da başka yere istek gitmez. {site: {v: data adresi, t}} */
+let simgeler = null; const simgeDenenen = {};
+async function simgeAl(site, s, t) {
+  if (!s.favIconUrl || s.status !== "complete" || t - (simgeDenenen[site] || 0) < 60000) return;
+  simgeDenenen[site] = t;
+  if (!simgeler) simgeler = (await browser.storage.local.get("simgeler")).simgeler || {};
+  if (simgeler[site] && t - simgeler[site].t < 7 * 864e5) return;
+  let v = s.favIconUrl;   // Firefox simgeyi veri olarak verir; Chrome adresini verir, resim onun simge deposundan okunur.
+  if (CHROME) {
+    const b = new Uint8Array(await (await fetch(browser.runtime.getURL("_favicon/?size=64&pageUrl=" + encodeURIComponent(s.url)))).arrayBuffer());
+    v = "data:image/png;base64," + btoa(b.reduce((m, x) => m + String.fromCharCode(x), ""));
+  }
+  if (!/^data:image\//.test(v) || v.length > 60000) return;
+  simgeler[site] = { v, t };
+  simgeler = Object.fromEntries(Object.entries(simgeler).sort((a, b) => b[1].t - a[1].t).slice(0, 200));
+  await browser.storage.local.set({ simgeler });
+}
 
 /** Adres için süre sınırına en yakın grup: {g, kalan} */
 function enAz(adres, t) {
@@ -269,6 +287,7 @@ const islem = {
     const d = esit.durum(), t = Date.now();
     return Esitle.ekranVeri({ id: d.id || "bu", ad: d.ad || "Bu tarayıcı", tur: "tarayici", ekran, ekranAralik: durum.ekranAralik }, esit.digerleri(), t, ayar.gunBas);
   },
+  async simgeler() { return Object.fromEntries(Object.entries(simgeler || (await browser.storage.local.get("simgeler")).simgeler || {}).map(([k, x]) => [k, x.v])); },
   async gruba({ grup, satir }) {
     const g = ayar.gruplar.find(x => x.id === grup);
     if (!g || !Kurallar.satirCoz(satir)) return false;

@@ -57,6 +57,7 @@ Yayın akışı Chrome, telefon sayfası ve Zen testlerini çalıştırmaz. Ekle
 - Sayfalarda öğeler `ortak.js`'teki `el()` ile kurulur; `innerHTML` kullanılmaz.
 - Gerekçesiz yeni izin ya da ağ isteği ekleme. Şu an yalnız GitHub yayınlarına ve kullanıcının kendi eşitleme sunucusuna bağlanılır.
 - Firefox kimliği `odak-kalkani@haypserf` değişmez. Android `applicationId` ve imza anahtarı da öyle: değişirse kurulu uygulama güncellenmez.
+- Site logoları tarayıcının kendi simge kaydından okunur (Chrome'da yalnız `paketle.py`'nin eklediği `favicon` izniyle) ve yalnız o cihazda `simgeler` altında saklanır; dışarıdaki bir simge servisine istek atma.
 - `ozellikler.js`'teki özellik kimlikleri kullanıcının ayarında saklanır; adını değiştirmek seçimi siler.
 
 ## Eski sürümlerle uyum

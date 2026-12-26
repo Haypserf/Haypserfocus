@@ -27,6 +27,8 @@ textarea{resize:vertical;min-height:104px;font-family:Consolas,ui-monospace,mono
 .soluk{color:var(--m3)}
 .kucuk{font-size:13px}
 .sure{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums;word-spacing:-.25em}
+.logo{flex:none;width:34px;height:34px;border-radius:10px;object-fit:contain;display:block}
+.logo.site{background:var(--m6);padding:6px}
 .harf{flex:none;width:34px;height:34px;border-radius:10px;background:var(--m9);display:grid;place-items:center;font-weight:600;font-size:15px}
 .satir{display:flex;align-items:center;gap:10px}
 .sar{flex-wrap:wrap}

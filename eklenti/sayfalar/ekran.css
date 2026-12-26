@@ -21,7 +21,7 @@ main{max-width:640px;margin:0 auto;padding:24px clamp(16px,5vw,32px) 64px}
 #gunler [aria-pressed=true] .gun{color:var(--m1);font-weight:600}
 h2{font-size:15px;font-weight:600;margin:24px 0 4px}
 .kalem{display:flex;gap:14px;padding:10px 0}
-.kalem .harf{margin-top:5px}
+.kalem :is(.harf,.logo){margin-top:5px}
 .kalem .satir{align-items:baseline;gap:12px}
 .kalem .ad{font-weight:500;overflow-wrap:anywhere}
 .kalem .sure{font-size:14px;white-space:nowrap}

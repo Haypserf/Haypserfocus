@@ -3,6 +3,26 @@
 (async () => {
   const TUR = { telefon: "telefon", bilgisayar: "bilgisayar programı", tarayici: "site" }, kutu = document.getElementById("icerik");
   let secili = null, imza = "", hepsi = false, cihaz = "*";
+  /* Logolar: uygulamalarda Kopru.simge, eklentide tarayıcının site simgeleri. Başka cihazın kalemi aynı adlı uygulama ya da siteyle eşlenir (chess.com = Chess.com). */
+  const logolar = new Map();
+  const kisa = ad => { const p = Kurallar.duz(ad).replace(/\.exe$/, "").split("."); return /\s/.test(ad) || p.length < 2 ? p.join(".") : p[p.length - (p.length > 2 && /^(com|co|org|net|gov|edu)$/.test(p[p.length - 2]) ? 3 : 2)]; };
+  let kaynak = null;
+  async function logoBul(x) {
+    if (globalThis.Kabuk) {
+      const u = x.tur !== "tarayici" && x.kimlik !== "diger" && await Kopru.simge(x.kimlik);
+      if (u) return u;
+      kaynak = kaynak || new Map(JSON.parse(Kopru.uygulamalar()).map(u => [kisa(u.ad), u.paket]));
+      return kaynak.has(kisa(x.ad)) ? Kopru.simge(kaynak.get(kisa(x.ad))) : null;
+    }
+    const s = await (kaynak = kaynak || iste("simgeler")) || {};
+    return s[x.kimlik] || (Object.entries(s).find(([site]) => kisa(site) === kisa(x.ad)) || [])[1] || null;
+  }
+  /** Sayfa yenilenirken logo titremesin diye sonuç saklanır. */
+  function logosu(x) {
+    const k = x.tur + " " + x.kimlik;
+    if (!logolar.has(k)) logolar.set(k, logoBul(x).then(u => { logolar.set(k, u); return u; }, () => { logolar.set(k, null); }));
+    return logo(x.ad, logolar.get(k), globalThis.Kabuk ? "" : "site");
+  }
   const tarih = g => { const [y, a, d] = g.split("-").map(Number); return new Date(y, a, d); };
   async function ciz(zorla) {
     const v = await iste("ekran"), im = JSON.stringify([v.gunler, v.kayitlar.map(k => [k.id, k.ad, Math.round(Object.values(k.ekran && k.ekran[v.gunler[6]] || {}).reduce((a, b) => a + b, 0) / 30)])]);
@@ -26,7 +46,7 @@
       v.kayitlar.length > 1 ? el("div", { className: "sec" }, el("select", { "aria-label": "Cihaz", onchange: e => { cihaz = e.target.value; e.target.blur(); ciz(true); } }, el("option", { value: "*" }, "Bütün cihazlar"), v.kayitlar.map(k => el("option", { value: k.id, selected: k.id === cihaz }, k.ad)))) : "",
       el("h2", {}, "En çok kullanılanlar"),
       gor.length ? "" : el("p", { className: "soluk" }, "Bu gün için kayıt yok."),
-      ...gor.map(x => el("div", { className: "kalem" }, harf(x.ad), el("div", { className: "esne" },
+      ...gor.map(x => el("div", { className: "kalem" }, logosu(x), el("div", { className: "esne" },
         el("div", { className: "satir" }, el("span", { className: "esne ad" }, x.ad), el("span", { className: "sure" }, Kurallar.sure(x.sn))),
         el("div", { className: "satir" }, el("div", { className: "cubuk" }, el("i", { style: `width:${pay(x.sn)}%` })), el("span", { className: "yuzde soluk sure kucuk" }, pay(x.sn) < 1 ? "<%1" : `%${Math.round(pay(x.sn))}`)),
         el("div", { className: "tur soluk" }, TUR[x.tur])))),
