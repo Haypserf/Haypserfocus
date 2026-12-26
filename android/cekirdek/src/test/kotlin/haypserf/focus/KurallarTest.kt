@@ -58,6 +58,18 @@ class KurallarTest {
         val c = Esitle.ekranGonder(e); org.junit.Assert.assertTrue("$c", Esitle.ayni(v.getJSONObject("ekranGonder"), c))
     }
 
+    @Test fun ayniAndaSayilanBirKezEklenir() {
+        for (o in v.getJSONArray("donemBas").diziler()) { val t = o.getLong(0); var i = 1
+            for (tur in listOf("saat", "gun", "hafta")) for (gb in listOf(0, 5)) assertEquals("$tur $t $gb", o.getLong(i++), Kurallar.donemBas(tur, t, gb)) }
+        val kap = HashMap<String, MutableList<Long>>()
+        for (o in v.getJSONArray("araliklar").nesneler()) { Esitle.aralikEkle(kap, o.getString("ad"), o.getLong("t"), o.getDouble("sn")); org.junit.Assert.assertTrue("$o\n$kap", Esitle.ayni(o.getJSONObject("kap"), JSONObject(kap as Map<*, *>))) }
+        for (o in v.getJSONArray("toplamlar").nesneler()) {
+            val c = o.getJSONArray("cihazlar").nesneler().map(::Durum); val s = Durum().also { it.kullanim.putAll(Esitle.toplam(c[0], c.drop(1), o.getLong("t"), 0)) }
+            org.junit.Assert.assertTrue("${o.getJSONObject("sonuc")}\n${s.json()}", Esitle.ayni(o.getJSONObject("sonuc"), s.json().getJSONObject("kullanim")))
+        }
+        val g = v.getJSONObject("aralikGonder"); org.junit.Assert.assertTrue(Esitle.ayni(g.getJSONObject("cikan"), Esitle.aralikGonder(Durum(JSONObject().put("aralik", g.getJSONObject("giren"))).aralik)))
+    }
+
     @Test fun surumler() { for (o in v.getJSONArray("surumler").diziler()) assertEquals("$o", o.getBoolean(2), Kurallar.surumBuyuk(o.getString(0), o.getString(1))) }
 
     @Test fun adresCubugu() {

@@ -2,7 +2,7 @@
 /* Windows uygulamasının sayaç ve engel kararı; eklenti/arka/arka.js ve Android'deki Motor.kt'nin karşılığı. Electron'a bağlı değildir.
    Kurallar, Ayar ve Esitle yuz/ortak içinden gelir. depo: {oku(ad), yaz(ad, nesne)} */
 module.exports = function motorKur({ Kurallar, Ayar, Esitle }, { depo, cihazAd, simdi = Date.now, degisti = () => {} }) {
-  let ayar = Ayar.duzelt(depo.oku("ayar")), durum = { kullanim: {}, izin: {}, izinSayi: {}, kilit: null, ...depo.oku("durum") }, ekran = depo.oku("ekran") || {}, kirli = false;
+  let ayar = Ayar.duzelt(depo.oku("ayar")), durum = { kullanim: {}, izin: {}, izinSayi: {}, kilit: null, aralik: {}, ekranAralik: {}, ...depo.oku("durum") }, ekran = depo.oku("ekran") || {}, kirli = false;
   const programlar = depo.oku("programlar") || {};   // {"steam.exe": {ad, yol}}
   const uyarilan = {}, bekleyen = {};
   const durumYaz = () => { kirli = false; depo.yaz("durum", durum); depo.yaz("ekran", ekran); };
@@ -12,11 +12,11 @@ module.exports = function motorKur({ Kurallar, Ayar, Esitle }, { depo, cihazAd, 
 
   const esit = Esitle.servis({
     tur: "bilgisayar", ad: cihazAd, depo: { yaz: st => depo.yaz("esit", st) }, ayarAl: () => ayar, ayarKoy,
-    kayit: () => { const e = Esitle.ekranGonder(ekran); return { kullanim: durum.kullanim, izinSayi: durum.izinSayi, kilit: durum.kilit, ekran: e, adlar: adlar(e) }; },
+    kayit: () => { const e = Esitle.ekranGonder(ekran); return { kullanim: durum.kullanim, izinSayi: durum.izinSayi, kilit: durum.kilit, ekran: e, adlar: adlar(e), aralik: Esitle.aralikGonder(durum.aralik), ekranAralik: Esitle.aralikGonder(durum.ekranAralik) }; },
     degisti: () => { durum.kilit = Esitle.kilitBirles([durum.kilit, ...esit.digerleri().map(x => x.kilit)], simdi()); durumYaz(); }
   }, depo.oku("esit"));
 
-  const ortak = t => ({ ...durum, kullanim: Esitle.toplam(durum.kullanim, esit.digerleri(), t, ayar.gunBas) });
+  const ortak = t => ({ ...durum, kullanim: Esitle.toplam(durum.kullanim, esit.digerleri(), t, ayar.gunBas, durum.aralik) });
   const bul = id => ayar.gruplar.find(g => g.id === id);
   const kilitli = (g, t) => !!durum.kilit && durum.kilit.bitis > t && durum.kilit.gruplar.includes(g.id);
   const izinKalan = (g, t) => Math.max(0, g.izinSayi - Esitle.izinSayisi(durum.izinSayi, esit.digerleri(), g.id, Kurallar.donem("gun", t, ayar.gunBas)));
@@ -35,12 +35,13 @@ module.exports = function motorKur({ Kurallar, Ayar, Esitle }, { depo, cihazAd, 
   }
   /** Öndeki programa geçen süreyi yazar; süresi dolmak üzere olan grupları döndürür. */
   function say(program, gecen) {
-    const t = simdi(), uyarilar = [];
-    Esitle.ekranEkle(ekran, Kurallar.donem("gun", t, ayar.gunBas), program, gecen); kirli = true;
+    const t = simdi(), uyarilar = [], gun = Kurallar.donem("gun", t, ayar.gunBas);
+    Esitle.ekranEkle(ekran, gun, program, gecen); Esitle.aralikEkle(durum.ekranAralik, gun, t, gecen); kirli = true;
     for (const g of ayar.gruplar) {
       if (!g.programlar.includes(program) || !Kurallar.sayar(g, t)) continue;
       const k = durum.kullanim[g.id] = durum.kullanim[g.id] || {};
       for (const tur of ["saat", "gun", "hafta"]) { const d = Kurallar.donem(tur, t, ayar.gunBas); k[tur] = k[tur] && k[tur][0] === d ? [d, k[tur][1] + gecen] : [d, gecen]; }
+      Esitle.aralikEkle(durum.aralik, g.id, t, gecen);
       const sinir = Kurallar.sinirSn(g), d = Kurallar.donem(g.sinirTur, t, ayar.gunBas), kalan = sinir - Kurallar.kullanilan(g, ortak(t).kullanim[g.id], t, ayar.gunBas);
       if (sinir > ayar.uyariDk * 60 && kalan > 0 && kalan <= ayar.uyariDk * 60 && uyarilan[g.id] !== d) { uyarilan[g.id] = d; uyarilar.push({ ad: g.ad, kalan }); }
     }
@@ -62,7 +63,7 @@ module.exports = function motorKur({ Kurallar, Ayar, Esitle }, { depo, cihazAd, 
       const t = simdi(), o = ortak(t), kul = (g, tur) => Kurallar.kullanilan({ sinirTur: tur }, o.kullanim[g.id], t, ayar.gunBas);
       return { koruma: koruma(t), gruplar: ayar.gruplar.map(g => ({ id: g.id, ad: g.ad, acik: g.acik, sinirDk: g.sinirDk, sinirTur: g.sinirTur, eslesir: false, engelli: !!Kurallar.karar(g, o, t, ayar.gunBas), izinBitis: (durum.izin[g.id] || 0) > t ? durum.izin[g.id] : 0, gun: kul(g, "gun"), hafta: kul(g, "hafta"), donemde: kul(g, g.sinirTur) })) };
     },
-    async ekran() { const d = esit.durum(); return Esitle.ekranVeri({ id: d.id || "bu", ad: d.ad || cihazAd, tur: "bilgisayar", ekran, adlar: adlar(ekran) }, esit.digerleri(), simdi(), ayar.gunBas); },
+    async ekran() { const d = esit.durum(); return Esitle.ekranVeri({ id: d.id || "bu", ad: d.ad || cihazAd, tur: "bilgisayar", ekran, ekranAralik: durum.ekranAralik, adlar: adlar(ekran) }, esit.digerleri(), simdi(), ayar.gunBas); },
     async kilitle({ dakika, gruplar }) {
       const t = simdi(), dk = Number(dakika), l = (gruplar || []).filter(bul);
       if (!(dk >= 1 && dk <= 1440) || !l.length) return false;

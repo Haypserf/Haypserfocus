@@ -6,7 +6,7 @@ const CHROME = !browser.runtime.getBrowserInfo;
 const dugme = browser.action || browser.browserAction, menu = browser.menus || browser.contextMenus;
 const ENGEL = browser.runtime.getURL("sayfalar/engel.html");
 let ayar = null;
-let durum = { kullanim: {}, izin: {}, izinSayi: {}, kilit: null };
+let durum = { kullanim: {}, izin: {}, izinSayi: {}, kilit: null, aralik: {}, ekranAralik: {} };
 let ekran = {};   // {gün: {site: saniye}}
 let esit = null;
 let kirli = false, bosta = false, uyarilan = {}, sonTik = Date.now();
@@ -20,7 +20,7 @@ const hazir = (async () => {
   esit = Esitle.servis({
     tur: "tarayici", ad: CHROME ? "Chrome" : (await browser.runtime.getBrowserInfo()).name || "Firefox", depo: { yaz: st => browser.storage.local.set({ esit: st }) },
     ayarAl: () => ayar, ayarKoy: a => { ayar = Ayar.duzelt(a); return Ayar.yaz(ayar); },
-    kayit: () => ({ kullanim: durum.kullanim, izinSayi: durum.izinSayi, kilit: durum.kilit, ekran: Esitle.ekranGonder(ekran) }),
+    kayit: () => ({ kullanim: durum.kullanim, izinSayi: durum.izinSayi, kilit: durum.kilit, ekran: Esitle.ekranGonder(ekran), aralik: Esitle.aralikGonder(durum.aralik), ekranAralik: Esitle.aralikGonder(durum.ekranAralik) }),
     degisti: () => { durum.kilit = Esitle.kilitBirles([durum.kilit, ...esit.digerleri().map(x => x.kilit)], Date.now()); return durumYaz(); }
   }, d.esit || null);
   Object.assign(islem, esit.islem);
@@ -30,7 +30,7 @@ const hazir = (async () => {
 
 const durumYaz = () => { kirli = false; return browser.storage.local.set({ durum, ekran }); };
 /** Bütün cihazların kullanımıyla durum: süre sınırı ortak dolar. */
-const ortak = t => ({ ...durum, kullanim: Esitle.toplam(durum.kullanim, esit ? esit.digerleri() : [], t, ayar.gunBas) });
+const ortak = t => ({ ...durum, kullanim: Esitle.toplam(durum.kullanim, esit ? esit.digerleri() : [], t, ayar.gunBas, durum.aralik) });
 
 /** Adresi engelleyen ilk grup. "beklet" en zayıf biçimdir: aynı adresi başka grup engelliyorsa o kazanır. */
 function engelBul(adres, t = Date.now()) {
@@ -125,7 +125,7 @@ async function tik() {
   // 5 sn'den uzun boşluk uyku/askı demektir, sayılmaz. Boştayken yalnız ses çalıyorsa sayılır.
   if (s && /^https?:/.test(s.url || "") && gecen > 0 && gecen < 5 && (!bosta || s.audible)) {
     // Gizli pencerede gezilen site adı kaydedilmez.
-    if (!s.incognito) { Esitle.ekranEkle(ekran, Kurallar.donem("gun", t, ayar.gunBas), new URL(s.url).hostname.replace(/^(www|m)\./, ""), gecen); kirli = true; }
+    if (!s.incognito) { const gun = Kurallar.donem("gun", t, ayar.gunBas); Esitle.ekranEkle(ekran, gun, new URL(s.url).hostname.replace(/^(www|m)\./, ""), gecen); Esitle.aralikEkle(durum.ekranAralik, gun, t, gecen); kirli = true; }
     for (const g of ayar.gruplar) {
       if (!Kurallar.sayar(g, t) || !Kurallar.eslesir(g.siteler, s.url)) continue;
       const k = durum.kullanim[g.id] = durum.kullanim[g.id] || {};
@@ -133,6 +133,7 @@ async function tik() {
         const a = Kurallar.donem(tur, t, ayar.gunBas);
         k[tur] = k[tur] && k[tur][0] === a ? [a, k[tur][1] + gecen] : [a, gecen];
       }
+      Esitle.aralikEkle(durum.aralik, g.id, t, gecen);
       kirli = true;
     }
     denetle(s.id, s.url);
@@ -266,7 +267,7 @@ const islem = {
   },
   async ekran() {
     const d = esit.durum(), t = Date.now();
-    return Esitle.ekranVeri({ id: d.id || "bu", ad: d.ad || "Bu tarayıcı", tur: "tarayici", ekran }, esit.digerleri(), t, ayar.gunBas);
+    return Esitle.ekranVeri({ id: d.id || "bu", ad: d.ad || "Bu tarayıcı", tur: "tarayici", ekran, ekranAralik: durum.ekranAralik }, esit.digerleri(), t, ayar.gunBas);
   },
   async gruba({ grup, satir }) {
     const g = ayar.gruplar.find(x => x.id === grup);
