@@ -178,6 +178,7 @@ const Ozellikler = (() => {
       ["Kenar çubuğu ve menü", [
         { id: "sol", ad: "Kenar çubuğunun tamamını gizle", gizle: ["#sidebar-wrapper"] },
         { id: "onerilen", ad: "Önerilen kanalları gizle", gizle: ['[data-testid^="sidebar-recommended-channel"]', '#sidebar-wrapper section:has([data-testid^="sidebar-recommended-channel"])'] },
+        { id: "benzer", ad: "Benzer kanalları gizle", ipucu: "Bir kanalı izlerken çıkan “Similar channels” listesi.", gizle: ['[data-testid^="sidebar-similar-channel"]', '#sidebar-wrapper section:has([data-testid^="sidebar-similar-channel"])'] },
         { id: "d-gozat", ad: "Düğmeyi gizle: Gözat", gizle: ['[data-testid="sidebar-browse"]', 'a[href="/browse"]'] },
         { id: "d-etkinlik", ad: "Düğmeyi gizle: Etkinlikler", gizle: ['[data-testid="sidebar-events"]', 'a[href^="/events"]'] }
       ]],

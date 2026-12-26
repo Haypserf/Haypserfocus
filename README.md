@@ -1,6 +1,6 @@
 # Haypserfocus
 
-Firefox (Zen) ve Chrome için Türkçe site engelleyici: gruplu engelleme (gün, saat, süre sınırı, bekletme, yönlendirme, kilit) ve YouTube, Instagram, Kick, Twitch, X, Reddit, TikTok için 157 gizleme özelliği.
+Firefox (Zen) ve Chrome için Türkçe site engelleyici: gruplu engelleme (gün, saat, süre sınırı, bekletme, yönlendirme, kilit) ve YouTube, Instagram, Kick, Twitch, X, Reddit, TikTok için 158 gizleme özelliği.
 
 Android uygulaması aynı grupları telefondaki uygulamalara ve tarayıcıdaki sitelere (`android/`), Windows uygulaması bilgisayar programlarına uygular (`masaustu/`). Hepsi ekran süresini sayar.
 

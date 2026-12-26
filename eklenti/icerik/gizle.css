@@ -186,6 +186,8 @@ html[data-ok~="kick-lider"] [data-testid="top-gifted-subs-channels-section"]{dis
 html[data-ok~="kick-sol"] #sidebar-wrapper{display:none!important}
 html[data-ok~="kick-onerilen"] [data-testid^="sidebar-recommended-channel"],
 html[data-ok~="kick-onerilen"] #sidebar-wrapper section:has([data-testid^="sidebar-recommended-channel"]){display:none!important}
+html[data-ok~="kick-benzer"] [data-testid^="sidebar-similar-channel"],
+html[data-ok~="kick-benzer"] #sidebar-wrapper section:has([data-testid^="sidebar-similar-channel"]){display:none!important}
 html[data-ok~="kick-d-gozat"] [data-testid="sidebar-browse"],
 html[data-ok~="kick-d-gozat"] a[href="/browse"]{display:none!important}
 html[data-ok~="kick-d-etkinlik"] [data-testid="sidebar-events"],
