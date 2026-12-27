@@ -22,6 +22,7 @@ Gizli pencerede de çalışması için tarayıcının eklenti ayarından izin ge
 - Bilgisayardaki ayarlar "Genel → Yedek" ile taşınır. Eski yedeklerde uygulama seçimi olmaz; telefonda seçilenler korunur. Kullanım süreleri yalnız eşitleme açıksa paylaşılır.
 - Erişilebilirlik izniyle açık uygulamanın adı ve tarayıcının adres çubuğu okunur. `INTERNET` izni eşitleme ve güncelleme içindir.
 - Site engeli `AdresCubugu.kt` içindeki tarayıcılarda çalışır (Chrome, Firefox, Samsung, Brave, Edge, Opera, Vivaldi, DuckDuckGo…). Adresin yalnız alan adını gösteren tarayıcıda `youtube.com/shorts` gibi bölüm kuralları işlemez. Listede olmayan tarayıcıyı gruba uygulama olarak ekle. Adres çubuğu kimlikleri henüz gerçek tarayıcılarda tek tek denenmedi; site engeli bir tarayıcıda çalışmıyorsa ilk bakılacak yer burası.
+- Gruba uygulama listesinden "YouTube Shorts" eklenirse yalnız Shorts engellenir: açılınca (en çok 1 sn içinde) uygulamadan atılır. Grubun günü, saati ve süre sınırı geçerlidir; "Engellenince" seçimi ve izin hakkı işlemez. Ekran `Bolum.kt`'deki görünüm kimliklerinden tanınır; YouTube bunları değiştirirse çalışmaz. Gerçek telefonda henüz denenmedi.
 - Uygulamaların içindeki bölümler (Reels, Shorts) gizlenmez. İzin kapatılırsa ya da uygulama silinirse engel de biter.
 - İmza anahtarı depoda durmaz (GitHub gizli değişkenleri). Kaybolursa telefonlar yeni sürümü güncelleme olarak kabul etmez, yedeğini sakla. Yerelde derlenen APK deneme anahtarıyla imzalanır.
 

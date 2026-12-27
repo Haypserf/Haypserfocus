@@ -39,12 +39,13 @@ class Kopru(private val e: AnaEkran) {
         val pm = e.packageManager; val sira = Collator.getInstance(Locale.forLanguageTag("tr"))
         val l = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .distinctBy { it.activityInfo.packageName }.filter { it.activityInfo.packageName !in e.dokunulmaz }
-            .map { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(pm).toString() }.sortedWith { a, b -> sira.compare(a.second, b.second) }
+            .map { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(pm).toString() }
+            .let { kurulu -> kurulu + Bolum.HEPSI.filter { b -> kurulu.any { it.first == b.paket } }.map { it.id to "${it.ad} (açılınca atar)" } }.sortedWith { a, b -> sira.compare(a.second, b.second) }
         return JSONArray(l.map { JSONObject().put("paket", it.first).put("ad", it.second) }).toString()
     }
 
     @JavascriptInterface fun simge(paket: String): String? = try {
-        val d = e.packageManager.getApplicationIcon(paket); val b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+        val d = e.packageManager.getApplicationIcon(Bolum.HEPSI.find { it.id == paket }?.paket ?: paket); val b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
         d.setBounds(0, 0, 96, 96); d.draw(Canvas(b))
         "data:image/png;base64," + Base64.encodeToString(ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray(), Base64.NO_WRAP)
     } catch (_: android.content.pm.PackageManager.NameNotFoundException) { null }

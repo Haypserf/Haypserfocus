@@ -37,6 +37,15 @@ class MotorTest {
         assertEquals(2.0, m.engelBilgi("g")!!.kullanilan, 0.0)
     }
 
+    @Test fun bolumYalnizKendisiniEngellerVeSayar() {
+        val m = motor(mapOf("uygulamalar" to listOf("bolum.youtube.shorts"), "sinirDk" to 1))
+        val yt = "com.google.android.youtube"; val shorts = Hedef(yt, bolum = "bolum.youtube.shorts")
+        repeat(120) { m.say(listOf(Hedef(yt)), 1.0) }
+        assertNull(m.engelBul(shorts))
+        repeat(60) { m.say(listOf(shorts), 1.0) }
+        assertEquals("sure", m.engelBul(shorts)!!.neden); assertNull(m.engelBul(Hedef(yt)))
+    }
+
     @Test fun durumKapanipAcilincaKalir() {
         val m = motor(temel + ("sinirDk" to 1))
         repeat(60) { m.say(listOf(insta), 1.0) }; m.kaydet()

@@ -13,7 +13,7 @@ globalThis.Kabuk = (() => {
       el("p", {}, "İzin açık ama telefon hizmeti durdurmuş. Erişilebilirlik ayarından Haypserfocus'u kapatıp yeniden aç. Sürekli oluyorsa uygulamanın pil kısıtlamasını kaldır."),
       el("div", { className: "satir sar" }, el("button", { className: "dugme ana", onclick: () => Kopru.erisilebilirlikAc() }, "Erişilebilirlik ayarını aç"), el("button", { className: "dugme", onclick: () => Kopru.uygulamaBilgisiAc() }, "Uygulama bilgisi")));
     return el("section", { className: "uyari" }, el("h2", {}, "Engelleme için izin gerekli"),
-      el("p", {}, "Haypserfocus, hangi uygulamanın açık olduğunu ve tarayıcının adres çubuğunu görmek için erişilebilirlik iznini kullanır. Başka bir içeriği okumaz. Eşitlemeyi açmadıkça hiçbir veri telefondan çıkmaz."),
+      el("p", {}, "Haypserfocus, hangi uygulamanın açık olduğunu, tarayıcının adres çubuğunu ve seçtiysen YouTube'da Shorts ekranının açık olup olmadığını görmek için erişilebilirlik iznini kullanır. Başka bir içeriği okumaz. Eşitlemeyi açmadıkça hiçbir veri telefondan çıkmaz."),
       el("ol", {}, el("li", {}, "Aşağıdaki düğmeye bas."), el("li", {}, "“Yüklü uygulamalar” ya da “İndirilen uygulamalar” içinden Haypserfocus'u seç."), el("li", {}, "Aç ve onayla.")),
       el("button", { className: "dugme ana", onclick: () => Kopru.erisilebilirlikAc() }, "Erişilebilirlik ayarını aç"),
       el("details", {}, el("summary", {}, "“Kısıtlanmış ayar” uyarısı çıkıyor"),

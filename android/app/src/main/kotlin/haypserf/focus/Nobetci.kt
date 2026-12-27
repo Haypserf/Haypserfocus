@@ -84,8 +84,12 @@ class Nobetci : AccessibilityService() {
         .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode }
         .mapNotNull { it.root }.mapNotNull { kok ->
             val p = kok.packageName?.toString() ?: return@mapNotNull null
-            if (p in dokunulmaz) null else Hedef(p, AdresCubugu.TARAYICILAR[p]?.let { adresOku(kok, p, it) })
+            if (p in dokunulmaz) null else Hedef(p, AdresCubugu.TARAYICILAR[p]?.let { adresOku(kok, p, it) }, bolumBul(kok, p))
         }.distinct()
+
+    private fun bolumBul(kok: AccessibilityNodeInfo, paket: String): String? = Bolum.HEPSI.firstOrNull { b ->
+        b.paket == paket && b.gorunumler.any { k -> kok.findAccessibilityNodeInfosByViewId("$paket:id/$k").any { it.isVisibleToUser } }
+    }?.id
 
     private fun adresOku(kok: AccessibilityNodeInfo, paket: String, kimlikler: List<String>): String? {
         val cubuk = kimlikler.firstNotNullOfOrNull { k ->
@@ -114,6 +118,8 @@ class Nobetci : AccessibilityService() {
         val engelli = hedefler.filter { it.adres == null || simdi - sonYonlendirme > 3000 }.mapNotNull { h -> motor.engelBul(h)?.let { h to it } }
         kapatilan.removeAll { p -> hedefler.any { it.paket == p && it.adres != null } && engelli.none { it.first.paket == p } }
         val (h, e) = engelli.firstOrNull() ?: run { yanYana = 0; return }
+        // Yalnız bölüm engelliyse grubun biçimine bakılmaz, uygulamadan atılır.
+        if (h.bolum != null && h.bolum in e.grup.uygulamalar && h.paket !in e.grup.uygulamalar) { bolumdenAt(h, e); return }
         val serbest = e.neden != "kilit"
         if (serbest && e.grup.bicim == "kapat") {
             // Tarayıcı her açılışta aynı sekmeyle gelir; ikinci seferde başka sayfaya geçebilsin diye engel ekranı açılır.
@@ -136,6 +142,13 @@ class Nobetci : AccessibilityService() {
     private fun evAt(h: Hedef, e: Engel) {
         sonEv = SystemClock.elapsedRealtime(); gonderilen = h.paket; yanYana = 0
         performGlobalAction(GLOBAL_ACTION_HOME); uyar("“${e.grup.ad}” şu an kapalı.")
+    }
+
+    /** Önce geri gidilir: uygulama bölümde kalırsa her açılışta yeniden atılır, başka yerine girilemez. */
+    private fun bolumdenAt(h: Hedef, e: Engel) {
+        sonEv = SystemClock.elapsedRealtime(); gonderilen = h.paket; yanYana = 0
+        performGlobalAction(GLOBAL_ACTION_BACK); el.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 400)
+        uyar("“${e.grup.ad}”: ${Bolum.HEPSI.first { it.id == h.bolum }.ad} şu an kapalı.")
     }
 
     private var kutu: TextView? = null

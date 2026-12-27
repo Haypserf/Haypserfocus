@@ -10,8 +10,8 @@ interface Depo {
     fun yaz(ad: String, deger: String)
 }
 
-/** Ekranda duran şey: bir uygulama ve tarayıcıysa açık adresi. */
-data class Hedef(val paket: String, val adres: String? = null)
+/** Ekranda duran şey: bir uygulama, tarayıcıysa açık adresi, varsa açık bölümü (Bolum.id). */
+data class Hedef(val paket: String, val adres: String? = null, val bolum: String? = null)
 class Engel(val grup: Grup, val neden: String)
 class Uyari(val ad: String, val kalanSn: Double)
 class EngelBilgi(
@@ -50,7 +50,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
     /** Bütün cihazların kullanımıyla durum: süre sınırı ortak dolar. */
     private fun ortak(t: Long) = Durum().also { it.kullanim.putAll(Esitle.toplam(durum, digerleri, t, ayar.gunBas)); it.izin.putAll(durum.izin); it.kilit = durum.kilit }
 
-    private fun eslesir(g: Grup, h: Hedef) = h.paket in g.uygulamalar || (h.adres != null && Kurallar.eslesir(g.siteler, h.adres))
+    private fun eslesir(g: Grup, h: Hedef) = h.paket in g.uygulamalar || h.bolum in g.uygulamalar || (h.adres != null && Kurallar.eslesir(g.siteler, h.adres))
     private fun grup(id: String) = ayar.gruplar.find { it.id == id }
 
     /** Hedefi engelleyen ilk grup. "beklet" en zayıf biçimdir: aynı hedefi başka grup engelliyorsa o kazanır. */
