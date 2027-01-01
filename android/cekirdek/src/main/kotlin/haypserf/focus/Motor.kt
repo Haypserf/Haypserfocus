@@ -200,6 +200,7 @@ class Motor(private val depo: Depo, private val cihazAd: String = "Telefon", pri
         val e = esit; d.put("acik", e != null)
         if (e != null) {
             for (k in listOf("kod", "id", "ad", "tur", "son", "hata")) d.put(k, e.get(k))
+            d.put("uyari", e.optString("uyari"))
             val l = e.getJSONObject("digerleri")
             d.put("cihazlar", JSONArray().also { c -> for (id in l.keys()) l.getJSONObject(id).let { x -> c.put(JSONObject().put("id", id).put("ad", x.optString("ad")).put("tur", x.optString("tur")).put("t", x.optLong("t"))) } })
         }

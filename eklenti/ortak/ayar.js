@@ -61,6 +61,15 @@ const Ayar = (() => {
   }
   const oku = async () => duzelt((await browser.storage.local.get("ayar")).ayar);
   const yaz = ayar => browser.storage.local.set({ ayar });
+  /** Depodakini okur, f'in döndürdüğünü yazar (boş dönerse yazmaz). f eşzamanlıdır ve içinde yeniden kilit istenmez. */
+  function degistir(f) {
+    const is = async () => { const y = f(await oku()); if (y) await yaz(y); return y; };
+    // "ayar" kilidi: sayfalar ve arka plan okuyup yazarken araya girip birbirini ezmesin. Uygulamalarda yazan öbür taraf yereldir, kilide uymaz.
+    if (!globalThis.navigator?.locks || globalThis.Kopru) return is();
+    // Kilit alınamayan ortamda (ör. depolaması kısıtlı pencere) ayar yine kaydolsun.
+    let girdi = false;
+    return navigator.locks.request("ayar", () => { girdi = true; return is(); }).catch(e => { if (girdi) throw e; return is(); });
+  }
 
   /** Site özellikleri şu an etkin mi? Zamanlama kapalıysa güç düğmesi belirler. */
   function siteEtkin(a, t = Date.now()) {
@@ -81,6 +90,6 @@ const Ayar = (() => {
     if (a.zaman.acik && s && s.length && !Kurallar.saatIcinde(s, a.zaman.gunler, t)) return `Gizleme şu an kapalı: zamanlama yalnız seçtiğin günlerde ${a.zaman.saatler} arasında çalıştırıyor.`;
     return "Gizleme kapalı: güç düğmesi kapatılmış.";
   }
-  return { kapaliNeden, grupYeni, varsayilan, duzelt, oku, yaz, siteEtkin, gucKilitli };
+  return { kapaliNeden, grupYeni, varsayilan, duzelt, oku, yaz, degistir, siteEtkin, gucKilitli };
 })();
 if (typeof module !== "undefined") module.exports = Ayar;

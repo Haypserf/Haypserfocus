@@ -18,6 +18,11 @@ object Esitle {
     private const val HEDEF_GONDER = 60
     private const val ARALIK_COK = 1000
     private const val ARALIK_GONDER = 15000
+    /* EN_BUYUK ve cihaz sınırı sunucu/kaynak/sunucu.js'teki değerlerdir; şifreli metnin uzunluğu ölçülür. */
+    private const val EN_BUYUK = 300000
+    private const val AYAR_BUYUK = "Ayarlar eşitlenemeyecek kadar büyük; bu cihazdaki değişiklikler öbürlerine gitmiyor. Site listesini ya da özel CSS'i kısalt."
+    private const val KAYIT_BUYUK = "Bu cihazın süre kaydı eşitlenemeyecek kadar büyük; öbür cihazlar bu cihazın süresini görmüyor."
+    private const val CIHAZ_DOLU = "20 cihaz sınırı dolu; bu cihazın süresi öbürlerine gitmiyor. Kullanmadığın bir cihazı kaldır."
     class Hata(mesaj: String) : Exception(mesaj)
     class Anahtarlar(val sunucu: String, val sifre: ByteArray, val jeton: String)
 
@@ -167,7 +172,7 @@ object Esitle {
 
     /* ---- Tur ---- */
     fun yeni(kod: String, ad: String): JSONObject = JSONObject().put("kod", kod).put("id", ByteArray(8).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) })
-        .put("ad", ad).put("tur", "telefon").put("sira", 0).put("ayarSira", 0).put("okundu", false).put("digerleri", JSONObject()).put("son", 0).put("hata", "")
+        .put("ad", ad).put("tur", "telefon").put("sira", 0).put("ayarSira", 0).put("okundu", false).put("digerleri", JSONObject()).put("son", 0).put("hata", "").put("uyari", "")
 
     private fun cek(a: Anahtarlar, govde: JSONObject): JSONObject {
         val b = URI(a.sunucu + "/v1/esitle").toURL().openConnection() as HttpURLConnection
@@ -180,18 +185,31 @@ object Esitle {
         } finally { b.disconnect() }
     }
 
-    /** Bir eşitleme turu. st yerinde güncellenir. kayit null ise cihaz kaydı silinir. Döner: ortak ayar. */
+    /** Bir eşitleme turu. st yerinde güncellenir. kayit null ise cihaz kaydı silinir. Döner: ortak ayar.
+        Sunucunun sınırını aşan ortak ayar ya da cihaz kaydı gönderilmez, gerisi sürer; nedeni st'nin "uyari" alanında kalır. */
     fun tur(st: JSONObject, yerel: JSONObject, kayit: JSONObject?, sil: String? = null): JSONObject {
         var ayar = yerel; val a = anahtarlar(st.getString("kod")); val cihaz = "cihaz-" + st.getString("id"); val digerleri = st.getJSONObject("digerleri")
+        var veri: String? = kayit?.let { sifrele(a, cihaz, it) }; var kayitUyari = ""; var ayarBuyuk = false
+        if (kayit != null && veri!!.length > EN_BUYUK) {   // aralıksız kayıt eski sürümünki gibi düz toplanır
+            veri = sifrele(a, cihaz, JSONObject(kayit.toString()).apply { remove("aralik"); remove("ekranAralik") })
+            if (veri.length > EN_BUYUK) { veri = null; kayitUyari = KAYIT_BUYUK }
+        }
         for (i in 0 until 4) {
+            // Silme cihaz kaydından önce gider: 20 cihaz doluyken açılan yere kendi kaydı aynı istekte sığar.
             val yaz = JSONArray()
-            if (i == 0) yaz.put(JSONObject().put("ad", cihaz).put("veri", if (kayit == null) JSONObject.NULL else sifrele(a, cihaz, kayit)))
             if (i == 0 && sil != null) yaz.put(JSONObject().put("ad", "cihaz-$sil").put("veri", JSONObject.NULL))
+            if (i == 0 && (kayit == null || veri != null)) yaz.put(JSONObject().put("ad", cihaz).put("veri", veri ?: JSONObject.NULL))
             // İlk turda önce ortak ayar okunur; yoksa bu cihazınki yazılır.
-            val gonder = if (kayit != null && st.getBoolean("okundu") && !ayni(ayar, st.optJSONObject("taban"))) ayar else null
-            if (gonder != null) yaz.put(JSONObject().put("ad", "ayar").put("onceki", st.getLong("ayarSira")).put("veri", sifrele(a, "ayar", gonder)))
+            var gonder = if (kayit != null && st.getBoolean("okundu") && !ayni(ayar, st.optJSONObject("taban"))) ayar else null
+            val sifreli = gonder?.let { sifrele(a, "ayar", it) }
+            ayarBuyuk = sifreli != null && sifreli.length > EN_BUYUK
+            if (ayarBuyuk) gonder = null
+            if (gonder != null) yaz.put(JSONObject().put("ad", "ayar").put("onceki", st.getLong("ayarSira")).put("veri", sifreli))
+            if (i > 0 && yaz.length() == 0) break
             val c = cek(a, JSONObject().put("bilinen", st.getLong("sira")).put("yaz", yaz))
             if (kayit == null) return ayar
+            if (i == 0 && sil != null) digerleri.remove(sil)   // sunucu, bu istekte yazılan silmeyi geri göndermez
+            val red = c.optJSONArray("red"); if (i == 0 && red != null && (0 until red.length()).any { red.getString(it) == cihaz }) kayitUyari = CIHAZ_DOLU
             if (c.getLong("sira") < st.getLong("sira")) { st.put("ayarSira", 0); st.remove("taban") }   // sunucu sıfırlanmış
             val yazilan = c.getJSONObject("yazilan").optLong("ayar")
             if (gonder != null && yazilan > 0) st.put("taban", gonder).put("ayarSira", yazilan)
@@ -206,6 +224,7 @@ object Esitle {
             st.put("sira", c.getLong("sira")).put("okundu", true)
             if (ayni(ayar, st.optJSONObject("taban"))) break
         }
+        st.put("uyari", listOf(if (ayarBuyuk && !ayni(ayar, st.optJSONObject("taban"))) AYAR_BUYUK else "", kayitUyari).filter { it.isNotEmpty() }.joinToString(" "))
         return ayar
     }
 

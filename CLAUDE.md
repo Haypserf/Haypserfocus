@@ -12,6 +12,7 @@ Ne olduğu, kurulum ve klasör yapısı [README.md](README.md)'de, eşitleme sun
 | `buyuk` (`eklenti/ortak/surum.js`) | `Kurallar.surumBuyuk` |
 | `eklenti/arka/arka.js` ve `masaustu/motor.js` | `Motor.kt` |
 
+- Eşitleme sınırları (şifreli kayıtta 300.000 karakter, 20 cihaz ve bunu söyleyen uyarı metni) `sunucu/kaynak/sunucu.js`, `esitle.js` ve `Esitle.kt`'de birlikte değişir.
 - `test/vakalar.mjs`, saf JS işlevlerinin sonuçlarını `vakalar.json`'a yazar; `KurallarTest.kt` Kotlin'i bunlarla karşılaştırır. Sıra: JS'i değiştir, gerekiyorsa `vakalar.mjs`'e yeni vaka ekle, `node test/vakalar.mjs`, Kotlin'i değiştir, `./gradlew :cekirdek:test`. Dosya eskiyse `birim.mjs` kalır.
 - Sayaç ve engel kararının üç kopyasını (`arka.js`, `motor.js`, `Motor.kt`) karşılaştıran test yoktur. Birinde yapılan düzeltmeyi öbür ikisinde de ara. `Motor.kt`'yi `MotorTest.kt`, `motor.js`'i `test/masaustu.mjs`, `arka.js`'i Chrome ve Zen testleri dener.
 - `eklenti/ortak/` ya da `eklenti/sayfalar/` altına eklenen ve uygulamaların da kullandığı dosya kendiliğinden kopyalanmaz: `masaustu/hazirla.mjs`, `android/app/build.gradle.kts` ve `kabuk/*.html` listelerine ekle. Arka planın dosya listesi de iki yerdedir: `manifest.json` (Firefox) ve `arka.js` başındaki `importScripts` (Chrome).

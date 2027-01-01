@@ -22,6 +22,17 @@ try {
   await b.goto(u("ortak")); await b.bringToFront(); const t = Date.now(); bak("öbür cihazın süresi sayılır", await bekle(() => b.url().startsWith(B.KOK + "sayfalar/engel.html"), 10) && Date.now() - t < 9000, [b.url(), Date.now() - t]);
   // Ayar değişikliği kendiliğinden gider.
   await A.ayarla({ kelimeler: "deneme" }); bak("ayar kendiliğinden eşitlenir", await bekle(async () => { await b.goto(B.KOK + "sayfalar/ayarlar.html#esitleme"); await uyku(300); await tikla(b, "Şimdi eşitle").catch(() => {}); await uyku(700); return (await B.depo()).kelimeler === "deneme"; }, 12));
+  // Yanıt beklenirken başka bölüme geçilirse oradaki düzenleme kaybolmaz.
+  await b.evaluate(() => { const asil = browser.runtime.sendMessage.bind(browser.runtime); browser.runtime.sendMessage = async m => { const y = await asil(m); if (m.islem === "esitSimdi") await new Promise(r => setTimeout(r, 1500)); return y; }; });
+  await tikla(b, "Şimdi eşitle"); await uyku(200); await b.click('#menu a[href="#gruplar"]'); await uyku(2200);
+  await b.evaluate(() => { const i = document.querySelector('details[data-id=g] input[maxlength="80"]'); i.value = "Yavaş"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await uyku(900);
+  bak("yavaş yanıttan sonra düzenleme kaydolur", (await B.depo()).gruplar.find(g => g.id === "g").ad === "Yavaş", (await B.depo()).gruplar);
+  await b.goto("about:blank"); await b.goto(B.KOK + "sayfalar/ayarlar.html#esitleme"); await uyku(500);
+  // Eşitleme ayarı yazmak üzereyken bir sayfa yazarsa (arka plana henüz bildirilmeden) ikisi de kalır.
+  await uyku(2500); await B.sw.evaluate(() => { const D = chrome.storage.local, asil = D.get.bind(D); D.get = async k => { if (k === "ayar") { D.get = asil; const y = (await asil("ayar")).ayar; y.gruplar.find(g => g.id === "g").ad = "Sayfa"; D.set({ ayar: y }); globalThis.eskiAd = ayar.gruplar.find(g => g.id === "g").ad; } return asil(k); }; });
+  await A.ayarla({ kelimeler: "uzak" }); await uyku(100); await A.sw.evaluate(() => esitle()); await B.sw.evaluate(() => esitle()); await uyku(300);
+  const cak = await B.sw.evaluate(async () => { const g = x => [x.kelimeler, x.gruplar.find(g => g.id === "g").ad]; return [globalThis.eskiAd, ...g((await chrome.storage.local.get("ayar")).ayar), ...g(ayar)].join(); });
+  bak("eşitleme sayfanın yazısını ezmez", cak === "Yavaş,uzak,Sayfa,uzak,Sayfa", cak);
   // Kilit öbür cihaza geçer.
   await a.goto(A.KOK + "sayfalar/pencere.html"); await uyku(500); await tikla(a, "Kilitle"); await tikla(a, "Emin misin?"); await uyku(1500); await tikla(b, "Şimdi eşitle").catch(() => {}); await uyku(1200);
   await b.goto(B.KOK + "sayfalar/ayarlar.html"); bak("kilit öbür cihazda da sürer", await bekle(async () => (await metin(b)).includes("Ayarlar şimdilik kilitli")), await metin(b));

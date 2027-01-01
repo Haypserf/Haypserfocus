@@ -5,17 +5,53 @@ let a, ozet, acikGrup = null, ara = "", kapiGecti = false;
 const KABUK = globalThis.Kabuk || null;
 const ekle = new URLSearchParams(location.search).get("ekle");
 
-let zaman = 0;
+/* Ayarı eşitleme de değiştirir. taban: "a"nın dayandığı son ortak hâl; kayıtta bu sayfanın değişikliği depodakiyle
+   buna göre üçlü birleştirilir. gorulen: depoda en son görülen ayar. basarisiz: son kayıt yazılamadı, düzenleme hâlâ bekliyor.
+   kapanis: pagehide'ın kaç kez yazdığı. */
+let zaman = 0, taban, gorulen, bekleyen = 0, basarisiz = false, kapanis = 0, kuyruk = Promise.resolve();
 function kaydet() { clearTimeout(zaman); zaman = setTimeout(kaydetSimdi, 250); menuCiz(); }
-/* "a" burada yenilenmez: ekrandaki alanlar onun içindeki grup nesnelerine yazar. Depoya düzeltilmiş kopya gider. */
+/** Kayıtlar sırayla yapılır: biri okurken öbürü yazarsa eski hâl geri gelebilir. */
+function kaydetSimdi() {
+  clearTimeout(zaman); zaman = 0; bekleyen++;
+  return kuyruk = kuyruk.then(birKayit).catch(e => bildir("Kaydedilemedi: " + e.message, true)).finally(() => { bekleyen--; });
+}
 const yazdiklarim = new Set();
-async function kaydetSimdi() {
-  clearTimeout(zaman); zaman = 0;
-  const kopya = Ayar.duzelt(a);
-  yazdiklarim.add(JSON.stringify(kopya));
-  try { await Ayar.yaz(kopya); bildir("Kaydedildi"); }
-  catch (e) { bildir("Kaydedilemedi: " + e.message, true); return; }
+const birlestir = (benim, uzak) => Esitle.ayni(uzak, taban) ? benim : Ayar.duzelt(Esitle.ayarBirles(taban, benim, uzak));
+/** Yazılacak hâli hazırlar; depoya düzeltilmiş kopya gider. taban hemen ilerler ki yazma sürerken yapılan değişiklik de birleşsin. */
+function hazirla(uzak) {
+  const benim = Ayar.duzelt(a), sonuc = birlestir(benim, uzak), eski = { taban, gorulen };
+  taban = benim; gorulen = sonuc;
+  // Uygulamalar kendi yazdığımızı geri bildirmez: yalnız son yazılan tutulur.
+  if (globalThis.Kopru) yazdiklarim.clear();
+  yazdiklarim.add(JSON.stringify(sonuc));
+  return { benim, sonuc, eski };
+}
+function yazilamadi({ benim, sonuc, eski }) {
+  basarisiz = true; yazdiklarim.delete(JSON.stringify(sonuc));
+  if (taban === benim) taban = eski.taban;
+  if (gorulen === sonuc) gorulen = eski.gorulen;
+}
+/* "a" yalnız depodan başka bir değişiklik geldiyse yenilenir: ekrandaki alanlar onun içindeki grup nesnelerine yazar. */
+async function birKayit() {
+  let k, once;
+  try {
+    // Okurken pagehide yazdıysa okunan eskidir: yeniden okunur.
+    while (!k) { once = kapanis; await Ayar.degistir(uzak => once === kapanis ? (k = hazirla(uzak)).sonuc : null); }
+  } catch (e) { if (k) yazilamadi(k); else basarisiz = true; throw e; }
+  basarisiz = false; bildir("Kaydedildi");
+  if (once === kapanis && !zaman && bekleyen === 1 && !Esitle.ayni(k.sonuc, k.benim)) { a = structuredClone(k.sonuc); taban = structuredClone(k.sonuc); ciz(); }
   ozetYenile();
+}
+/** Depodaki ayarı sayfaya alır; bekleyen düzenleme önce yazılır. Aynıysa "a" kalır: yanıt beklenirken çizilmiş alanlar ona yazıyor. */
+async function yenidenOku() {
+  if (zaman || basarisiz) await kaydetSimdi(); else await kuyruk;
+  const y = await Ayar.oku();
+  if (zaman || bekleyen || basarisiz) return;   // yazılmamış düzenleme var; kaydı birleştirecek
+  const degisti = !a || !Esitle.ayni(y, Ayar.duzelt(a));
+  taban = structuredClone(y); gorulen = structuredClone(y);
+  if (!degisti) return;
+  a = y;
+  if (kapiGecti && yer() !== "esitleme") ciz();
 }
 let bildirZ = 0;
 function bildir(metin, kal) {
@@ -27,12 +63,23 @@ function bildir(metin, kal) {
 }
 /** Grup başlıklarındaki "şu an engelliyor" bilgisini tazeler. */
 async function ozetYenile() { ozet = await iste("ozet"); document.dispatchEvent(new Event("ozet")); }
-window.addEventListener("pagehide", () => { if (zaman) kaydetSimdi(); });
-browser.storage.onChanged.addListener(async (d, alan) => {
+window.addEventListener("pagehide", () => {
+  if (!zaman && !bekleyen && !basarisiz) return;
+  clearTimeout(zaman); zaman = 0; kapanis++;
+  // Eklentide sayfa, depo okunmadan ölebilir: son görülenle birleştirilir. Uygulamalarda okuma eşzamanlıdır, güncel ayar alınır.
+  const j = globalThis.Kopru && Kopru.ayarOku();
+  // Kilit beklenemez: doğrudan yazılır.
+  const k = hazirla(j ? Ayar.duzelt(JSON.parse(j)) : gorulen);
+  Ayar.yaz(k.sonuc).then(() => { basarisiz = false; }, () => yazilamadi(k));
+});
+browser.storage.onChanged.addListener((d, alan) => {
   if (alan !== "local" || !d.ayar || !kapiGecti) return;
-  const yeni = JSON.stringify(Ayar.duzelt(d.ayar.newValue));
-  if (yazdiklarim.delete(yeni) || zaman) return;
-  a = JSON.parse(yeni); ciz();
+  const yeni = Ayar.duzelt(d.ayar.newValue);
+  if (yazdiklarim.delete(JSON.stringify(yeni))) return;
+  yazdiklarim.clear(); gorulen = yeni;
+  if (zaman || bekleyen) return;   // sayfaya dokunulmaz, kayıtta birleşecek
+  if (basarisiz) { kaydetSimdi(); return; }
+  a = structuredClone(yeni); taban = structuredClone(yeni); ciz();
 });
 
 const yer = () => location.hash.slice(1) || (KABUK ? "gruplar" : "site-yt");
@@ -201,7 +248,7 @@ function esitCiz() {
   const ciftBas = (ad, onay, is) => { const d = el("button", { className: "dugme sade" }, ad); let emin = false; d.onclick = async () => { if (!emin) { emin = true; d.textContent = onay; setTimeout(() => { emin = false; d.textContent = ad; }, 4000); return; } await calis(d, is); }; return d; };
   function bagsiz(d) {
     const ad = el("input", { type: "text", value: d.onerilenAd || "", maxLength: 40 }), kod = el("textarea", { rows: 3, spellcheck: false, autocomplete: "off", style: "min-height:84px" }), sunucu = el("input", { type: "text", placeholder: "https://haypserfocus.adin.workers.dev", spellcheck: false, autocomplete: "off", inputMode: "url" });
-    const yap = (islem, ek) => async e => { const y = await calis(e.target, () => iste(islem, { ...ek(), ad: ad.value })); if (!y || y.hata) { hataYaz(y ? y.hata : "Olmadı, yeniden dene."); return; } a = await Ayar.oku(); menuCiz(); dugum(y); };
+    const yap = (islem, ek) => async e => { const y = await calis(e.target, () => iste(islem, { ...ek(), ad: ad.value })); if (!y || y.hata) { hataYaz(y ? y.hata : "Olmadı, yeniden dene."); return; } await yenidenOku(); menuCiz(); dugum(y); };
     govde.replaceChildren(alan("Bu cihazın adı", ad), hata,
       el("section", { className: "bolum" }, el("h2", {}, "Başka cihazda kurulu"), alan("Eşitleme kodu", kod, "Kurulu cihazda bu sayfadaki kodu kopyalayıp buraya yapıştır. Ortak ayarlar bu cihaza gelir; buradaki fazladan gruplar korunur."), el("button", { className: "dugme ana", style: "margin-top:12px", onclick: yap("esitKatil", () => ({ kod: kod.value })) }, "Bağlan")),
       el("section", { className: "bolum" }, el("h2", {}, "İlk cihaz"), alan("Sunucu adresi", sunucu, "Kendi Cloudflare hesabına kurduğun sunucunun adresi. Kurulum adımları depodaki sunucu/OKU.md dosyasında."), el("button", { className: "dugme", style: "margin-top:12px", onclick: yap("esitKur", () => ({ sunucu: sunucu.value })) }, "Eşitlemeyi başlat")));
@@ -211,10 +258,10 @@ function esitCiz() {
     const goster = el("button", { className: "dugme", onclick: () => { kod.hidden = !kod.hidden; goster.textContent = kod.hidden ? "Kodu göster" : "Kodu gizle"; } }, "Kodu göster");
     const kopya = el("button", { className: "dugme ana", onclick: async () => { try { if (KABUK && KABUK.kopyala) KABUK.kopyala(d.kod); else await navigator.clipboard.writeText(d.kod); bildir("Kod kopyalandı"); } catch { kod.hidden = false; kod.select(); } } }, "Kodu kopyala");
     const satir = (c, ek) => el("div", { className: "satir cihaz" }, el("div", { className: "esne" }, el("b", {}, c.ad), el("div", { className: "soluk kucuk" }, `${TUR_AD[c.tur] || c.tur}, ${ek}`)), c.id !== d.id ? ciftBas("Kaldır", "Emin misin?", async () => { await iste("esitCihazSil", { id: c.id }); dugum(await iste("esitDurum")); }) : null);
-    hataYaz(d.hata);
+    hataYaz(d.hata || d.uyari);
     govde.replaceChildren(hata,
       el("section", { className: "bolum" }, el("h2", {}, "Cihazlar"), satir(d, `bu cihaz, son eşitleme ${once(d.son)}`), d.cihazlar.map(c => satir(c, once(c.t))),
-        el("button", { className: "dugme", style: "margin-top:12px", onclick: async e => { await calis(e.target, () => iste("esitSimdi")); a = await Ayar.oku(); menuCiz(); dugum(await iste("esitDurum")); } }, "Şimdi eşitle")),
+        el("button", { className: "dugme", style: "margin-top:12px", onclick: async e => { await calis(e.target, () => iste("esitSimdi")); await yenidenOku(); menuCiz(); dugum(await iste("esitDurum")); } }, "Şimdi eşitle")),
       el("section", { className: "bolum" }, el("h2", {}, "Cihaz ekle"), el("p", { className: "soluk", style: "margin:8px 0 12px" }, "Kodu yeni cihazdaki Haypserfocus'ta Eşitleme sayfasına yapıştır. Kodu bilen herkes ayarlarını ve ekran süreni görebilir; kimseyle paylaşma."), el("div", { className: "satir sar" }, kopya, goster), el("div", { style: "margin-top:12px" }, kod)),
       el("section", { className: "bolum" }, el("h2", {}, "Bağlantıyı kes"), el("p", { className: "soluk", style: "margin:8px 0 4px" }, "Bu cihazdaki ayarlar kalır, artık eşitlenmez."), ciftBas("Bu cihazı ayır", "Ayırmak için bir daha bas", async () => { await iste("esitAyril"); dugum(await iste("esitDurum")); })));
   }
@@ -259,9 +306,9 @@ function kapi() {
 }
 
 (async () => {
-  a = await Ayar.oku(); ozet = await iste("ozet");
+  await yenidenOku(); ozet = await iste("ozet");
   await kapi();
-  a = await Ayar.oku(); kapiGecti = true;
+  await yenidenOku(); kapiGecti = true;
   if (ekle) {
     history.replaceState(null, "", location.pathname + "#gruplar");
     const g = Ayar.grupYeni({ ad: ekle, siteler: ekle, acik: false });

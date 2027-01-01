@@ -53,6 +53,16 @@ try {
   await s.locator('input[type="file"]').setInputFiles({ name: "y.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ siteler: { "yt-shorts": true }, gruplar: [{ ...eski, sinirDk: 45 }, { id: "yeni", ad: "Oyun", siteler: "oyun.com" }] })) });
   await s.waitForTimeout(400); const y = await ayar(); assert.equal(y.gruplar.length, 2); assert.equal(y.gruplar[0].sinirDk, 45); assert.deepEqual(y.gruplar[0].uygulamalar, g.uygulamalar); assert.deepEqual(y.siteler, { "yt-shorts": true });
 
+  // Kayıt beklerken dışarıdan (eşitlemeden) gelen değişiklik silinmez.
+  await s.getByRole("link", { name: "Engelleme grupları" }).click(); await s.locator("details.grup[data-id=yeni] summary b").click();
+  const adlar = async () => (await ayar()).gruplar.map(g => g.ad), sayfada = () => s.locator("details.grup summary b").allTextContents();
+  await s.evaluate(() => { const i = document.querySelector('details[data-id=yeni] input[maxlength="80"]'); i.value = "Yazılan"; i.dispatchEvent(new Event("input", { bubbles: true })); const a = JSON.parse(localStorage.ayar); a.gruplar.push({ id: "dis", ad: "Dışarıdan", siteler: "dis.com" }); localStorage.ayar = JSON.stringify(a); });
+  await s.waitForTimeout(1500); assert.deepEqual((await adlar()).slice(1), ["Yazılan", "Dışarıdan"]); assert.deepEqual((await sayfada()).slice(1), ["Yazılan", "Dışarıdan"]);
+  // Dışarıdan, sayfanın eskiden yazdığı bir hâle dönülürse o da görünür.
+  const once = await s.evaluate(() => localStorage.ayar);
+  await s.evaluate(() => { const a = JSON.parse(localStorage.ayar); a.gruplar[1].ad = "Öbür"; localStorage.ayar = JSON.stringify(a); }); await s.waitForTimeout(1300); assert.equal((await sayfada())[1], "Öbür");
+  await s.evaluate(j => { localStorage.ayar = j; }, once); await s.waitForTimeout(1300); assert.equal((await sayfada())[1], "Yazılan", "eski hâle dönüş sayfada görünür");
+
   await s.getByRole("link", { name: "Eşitleme" }).click(); await s.getByRole("heading", { name: "Eşitleme", exact: true }).waitFor(); await s.getByLabel("Eşitleme kodu").fill("yanlış"); await s.getByRole("button", { name: "Bağlan", exact: true }).click(); await s.getByText("Bu bir eşitleme kodu değil.").waitFor(); await tasma("eşitleme"); await cek("6-esitleme");
   await s.getByLabel("Eşitleme kodu").fill("dogru"); await s.getByRole("button", { name: "Bağlan", exact: true }).click(); await s.getByText("10 dk önce").waitFor(); await tasma("eşitli"); await cek("7-esitli");
   await ac("ekran.html"); await s.getByText("En çok kullanılanlar").waitFor(); await tasma("ekran"); await s.locator(".kalem", { hasText: "Instagram" }).locator("img.logo").waitFor(); assert(await s.locator(".kalem .harf").count() > 0, "logosu olmayanda harf kalır"); assert((await s.locator("#toplam").textContent()) === "2 sa 50 dk", await s.locator("#toplam").textContent()); await cek("8-ekran");

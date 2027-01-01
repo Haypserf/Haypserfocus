@@ -14,12 +14,13 @@ let kirli = false, bosta = false, uyarilan = {}, sonTik = Date.now();
 const hazir = (async () => {
   const d = await browser.storage.local.get(["ayar", "durum", "ekran", "esit"]);
   ayar = Ayar.duzelt(d.ayar);
-  if (!d.ayar) await Ayar.yaz(ayar);
+  if (!d.ayar) ayar = await Ayar.degistir(y => y);
   if (d.durum) durum = { ...durum, ...d.durum };
   if (d.ekran) ekran = d.ekran;
   esit = Esitle.servis({
     tur: "tarayici", ad: CHROME ? "Chrome" : (await browser.runtime.getBrowserInfo()).name || "Firefox", depo: { yaz: st => browser.storage.local.set({ esit: st }) },
-    ayarAl: () => ayar, ayarKoy: a => { ayar = Ayar.duzelt(a); return Ayar.yaz(ayar); },
+    // Bir sayfanın henüz bildirilmemiş yazısı ezilmesin: depodaki, eşitlemenin gördüğünden farklıysa birleştirilir.
+    ayarAl: () => ayar, ayarKoy: (a, simdi) => Ayar.degistir(depodaki => ayar = Ayar.duzelt(Esitle.ayni(depodaki, simdi) ? a : Esitle.ayarBirles(simdi, depodaki, a))),
     kayit: () => ({ kullanim: durum.kullanim, izinSayi: durum.izinSayi, kilit: durum.kilit, ekran: Esitle.ekranGonder(ekran), aralik: Esitle.aralikGonder(durum.aralik), ekranAralik: Esitle.aralikGonder(durum.ekranAralik) }),
     degisti: () => { durum.kilit = Esitle.kilitBirles([durum.kilit, ...esit.digerleri().map(x => x.kilit)], Date.now()); return durumYaz(); }
   }, d.esit || null);
@@ -289,11 +290,15 @@ const islem = {
   },
   async simgeler() { return Object.fromEntries(Object.entries(simgeler || (await browser.storage.local.get("simgeler")).simgeler || {}).map(([k, x]) => [k, x.v])); },
   async gruba({ grup, satir }) {
-    const g = ayar.gruplar.find(x => x.id === grup);
-    if (!g || !Kurallar.satirCoz(satir)) return false;
-    if (!g.siteler.split("\n").map(x => x.trim()).includes(satir)) g.siteler = (g.siteler.trimEnd() + "\n" + satir).trim();
-    await Ayar.yaz(ayar);
-    return true;
+    if (!ayar.gruplar.some(x => x.id === grup) || !Kurallar.satirCoz(satir)) return false;
+    let oldu = false;
+    await Ayar.degistir(y => {
+      const g = y.gruplar.find(x => x.id === grup);
+      if (!g) return null;
+      if (!g.siteler.split("\n").map(x => x.trim()).includes(satir)) g.siteler = (g.siteler.trimEnd() + "\n" + satir).trim();
+      oldu = true; return ayar = y;
+    });
+    return oldu;
   }
 };
 /* Yeni sürüm: Firefox/Zen eklentiyi updates.json'dan kendisi günceller; elle yüklenen Chrome eklentisi yalnız haber verebilir. */

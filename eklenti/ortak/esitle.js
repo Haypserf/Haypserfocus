@@ -6,6 +6,11 @@
 const Esitle = (() => {
   const K = typeof Kurallar !== "undefined" ? Kurallar : require("./kurallar.js");
   const yazi = new TextEncoder(), GUN_SAKLA = 35, GUN_GONDER = 8, HEDEF_GONDER = 60, ARALIK_COK = 1000, ARALIK_GONDER = 15000;
+  /* EN_BUYUK ve cihaz sınırı sunucu/kaynak/sunucu.js'teki değerlerdir; şifreli metnin uzunluğu ölçülür. */
+  const EN_BUYUK = 300000;
+  const AYAR_BUYUK = "Ayarlar eşitlenemeyecek kadar büyük; bu cihazdaki değişiklikler öbürlerine gitmiyor. Site listesini ya da özel CSS'i kısalt.";
+  const KAYIT_BUYUK = "Bu cihazın süre kaydı eşitlenemeyecek kadar büyük; öbür cihazlar bu cihazın süresini görmüyor.";
+  const CIHAZ_DOLU = "20 cihaz sınırı dolu; bu cihazın süresi öbürlerine gitmiyor. Kullanmadığın bir cihazı kaldır.";
   const b64 = u => { let s = ""; for (const b of u) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64coz = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 
@@ -167,20 +172,38 @@ const Esitle = (() => {
   }
 
   /* ---- Tur ---- */
-  const yeni = (kod, tur, ad) => ({ kod, id: [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join(""), ad, tur, sira: 0, ayarSira: 0, taban: null, okundu: false, digerleri: {}, son: 0, hata: "" });
-  /** Bir eşitleme turu. st yerinde güncellenir. Döner: ortak ayar (değişmediyse aynısı). */
+  const yeni = (kod, tur, ad) => ({ kod, id: [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join(""), ad, tur, sira: 0, ayarSira: 0, taban: null, okundu: false, digerleri: {}, son: 0, hata: "", uyari: "" });
+  /** Bir eşitleme turu. st yerinde güncellenir. Döner: ortak ayar (değişmediyse aynısı).
+      Sunucunun sınırını aşan ortak ayar ya da cihaz kaydı gönderilmez, gerisi sürer; nedeni st.uyari'da kalır. */
   async function tur(st, ayar, kayit, { cek = fetch, sil = null } = {}) {
     const a = await anahtarlar(st.kod), cihaz = "cihaz-" + st.id;
+    let veri = null, kayitUyari = "", ayarBuyuk = false;
+    if (kayit) {
+      veri = await sifrele(a, cihaz, kayit);
+      if (veri.length > EN_BUYUK) {   // aralıksız kayıt eski sürümünki gibi düz toplanır
+        const { aralik, ekranAralik, ...kisa } = kayit;
+        veri = await sifrele(a, cihaz, kisa);
+        if (veri.length > EN_BUYUK) { veri = undefined; kayitUyari = KAYIT_BUYUK; }
+      }
+    }
     for (let i = 0; i < 4; i++) {
-      const yaz = i ? [] : [{ ad: cihaz, veri: kayit ? await sifrele(a, cihaz, kayit) : null }];
+      // Silme cihaz kaydından önce gider: 20 cihaz doluyken açılan yere kendi kaydı aynı istekte sığar.
+      const yaz = [];
       if (!i && sil) yaz.push({ ad: "cihaz-" + sil, veri: null });
+      if (!i && veri !== undefined) yaz.push({ ad: cihaz, veri });
       // İlk turda önce ortak ayar okunur; yoksa bu cihazınki yazılır.
-      const gonder = kayit && st.okundu && !ayni(ayar, st.taban) ? ayar : null;
-      if (gonder) yaz.push({ ad: "ayar", onceki: st.ayarSira, veri: await sifrele(a, "ayar", gonder) });
+      let gonder = kayit && st.okundu && !ayni(ayar, st.taban) ? ayar : null;
+      const sifreli = gonder && await sifrele(a, "ayar", gonder);
+      ayarBuyuk = !!gonder && sifreli.length > EN_BUYUK;
+      if (ayarBuyuk) gonder = null;
+      if (gonder) yaz.push({ ad: "ayar", onceki: st.ayarSira, veri: sifreli });
+      if (i && !yaz.length) break;
       const y = await cek(a.sunucu + "/v1/esitle", { method: "POST", headers: { authorization: "Bearer " + a.jeton, "content-type": "application/json" }, body: JSON.stringify({ bilinen: st.sira, yaz }), signal: AbortSignal.timeout(20000), cache: "no-store", credentials: "omit" });
       if (!y.ok) throw new Error(y.status === 403 ? "yetki" : "sunucu " + y.status);
       const c = await y.json();
       if (!kayit) return ayar;
+      if (!i && sil) delete st.digerleri[sil];   // sunucu, bu istekte yazılan silmeyi geri göndermez
+      if (!i && (c.red || []).includes(cihaz)) kayitUyari = CIHAZ_DOLU;
       if (c.sira < st.sira) { st.ayarSira = 0; st.taban = null; }   // sunucu sıfırlanmış
       if (gonder && c.yazilan.ayar) { st.taban = gonder; st.ayarSira = c.yazilan.ayar; }
       for (const k of c.kayitlar) {
@@ -194,6 +217,7 @@ const Esitle = (() => {
       st.sira = c.sira; st.okundu = true;
       if (ayni(ayar, st.taban)) break;
     }
+    st.uyari = [ayarBuyuk && !ayni(ayar, st.taban) ? AYAR_BUYUK : "", kayitUyari].filter(Boolean).join(" ");
     return ayar;
   }
   const hataMetni = e => { const m = String(e && e.message || e); return m === "yetki" ? "Bu sunucu başka bir eşitleme koduyla kurulmuş." : m === "kod" ? "Eşitleme kodu bozuk." : m.startsWith("sunucu ") ? `Sunucu yanıt vermedi (${m.slice(7)}).` : "Sunucuya ulaşılamadı. Bağlantı gelince yeniden denenir."; };
@@ -202,7 +226,7 @@ const Esitle = (() => {
   function servis(o, st = null) {
     let suren = null;
     const digerleri = () => st ? Object.values(st.digerleri) : [];
-    const durum = () => st ? { acik: true, kod: st.kod, sunucu: kodCoz(st.kod).sunucu, id: st.id, ad: st.ad, tur: st.tur, son: st.son, hata: st.hata, cihazlar: digerleri().map(({ id, ad, tur, t }) => ({ id, ad, tur, t })) } : { acik: false };
+    const durum = () => st ? { acik: true, kod: st.kod, sunucu: kodCoz(st.kod).sunucu, id: st.id, ad: st.ad, tur: st.tur, son: st.son, hata: st.hata, uyari: st.uyari || "", cihazlar: digerleri().map(({ id, ad, tur, t }) => ({ id, ad, tur, t })) } : { acik: false };
     async function calistir(sil = null) {
       while (suren) await suren;
       if (!st) return false;
@@ -214,7 +238,7 @@ const Esitle = (() => {
           st = kopya; st.son = Date.now(); st.hata = "";
           // İstek sürerken ayar değiştiyse o değişiklik de korunur.
           const simdi = o.ayarAl(), sonuc = ayni(simdi, once) ? ortak : ayarBirles(once, simdi, ortak);
-          if (!ayni(sonuc, simdi)) await o.ayarKoy(sonuc);
+          if (!ayni(sonuc, simdi)) await o.ayarKoy(sonuc, simdi);
           await o.degisti();
         } catch (e) { if (st === bu) st.hata = hataMetni(e); }
         if (st) await o.depo.yaz(st);

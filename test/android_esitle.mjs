@@ -6,6 +6,8 @@ try {
   const kayit = { id: st.id, ad: "Zen", tur: "tarayici", t, kullanim: { s: { gun: [gun, 1790] } }, izinSayi: { s: [gun, 1] }, kilit: null, ekran: { [gun]: { "x.com": 1790 } } };
   let a = { siteler: {}, gruplar: [{ id: "s", ad: "Sosyal", acik: true, siteler: "x.com", uygulamalar: [], programlar: [], gunler: [0, 1, 2, 3, 4, 5, 6], saatler: "", sinirDk: 30, sinirTur: "gun", bicim: "engelle", izinSayi: 1, izinDk: 5 }] };
   a = await E.tur(st, a, kayit); a = await E.tur(st, a, kayit);
+  // Telefonun kaldıracağı fazladan cihaz.
+  await E.tur(E.yeni(st.kod, "telefon", "Eski"), a, { ...kayit, ad: "Eski", tur: "telefon", kullanim: {}, izinSayi: {}, ekran: {} });
   const g = spawnSync(process.env.GRADLE || "./gradlew", [...process.argv.slice(2), ":cekirdek:test", "--tests", "*EsitleTest*", "--rerun", "--console=plain"], { cwd: fileURLToPath(new URL("../android/", import.meta.url)), env: { ...process.env, ESITLE_KOD: st.kod }, encoding: "utf8", shell: process.platform === "win32" });
   if (g.status !== 0) { console.error((g.stdout + g.stderr).slice(-4000)); process.exitCode = 1; throw new Error("Kotlin tarafı kaldı"); }
   a = await E.tur(st, a, kayit); const [tel] = Object.values(st.digerleri);

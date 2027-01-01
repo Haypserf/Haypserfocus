@@ -17,7 +17,7 @@ $("ekran").onclick = () => { browser.tabs.create({ url: browser.runtime.getURL("
   async function ciz() {
     const a = await Ayar.oku(), o = await iste("ozet", { adres });
     const kilitli = !!o.koruma || a.kilit.tur !== "yok";
-    const yaz = async f => { const y = await Ayar.oku(); f(y); await Ayar.yaz(y); ciz(); };
+    const yaz = async f => { await Ayar.degistir(y => { f(y); return y; }); ciz(); };
     const guc = anahtar("Gizleme", Ayar.siteEtkin(a), d => yaz(y => { y.acik = d; }), { kapali: kilitli || Ayar.gucKilitli(a) || (a.zaman.acik && a.acik && !Ayar.siteEtkin(a)) });
     guc.id = "guc"; guc.title = "Site özelliklerini aç/kapat";
     $("gucyer").replaceChildren(guc);

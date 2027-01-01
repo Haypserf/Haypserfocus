@@ -48,3 +48,54 @@ test("ekran süresi: site süresi programın içinde, iki kez toplanmaz", () => 
   const c = {}; for (let i = 0; i < 100; i++) E.ekranEkle(c, g, "h" + i, 1); const s = E.ekranGonder(c)[g]; assert.equal(Object.keys(s).length, 61); assert.equal(s.diger, 40);
 });
 test("kilit birleşir", () => { assert.deepEqual(E.kilitBirles([{ bitis: 5, gruplar: ["a"] }, null, { bitis: 9, gruplar: ["b"] }, { bitis: 1, gruplar: ["c"] }], 3), { bitis: 9, gruplar: ["a", "b"] }); assert.equal(E.kilitBirles([null], 1), null); });
+
+const BUYUK = "x".repeat(240000);
+test("kaldırılan cihaz kaldıranda da hemen düşer", async () => {
+  const y = await kur(); try {
+    const kod = E.kodUret(y.url), a = E.yeni(kod, "tarayici", "a"), b = E.yeni(kod, "telefon", "b");
+    await E.tur(b, A([]), kayit()); await E.tur(a, A([]), kayit()); assert.deepEqual(Object.keys(a.digerleri), [b.id]);
+    await E.tur(a, A([]), kayit(), { sil: b.id }); assert.deepEqual(Object.keys(a.digerleri), []);
+  } finally { await y.kapat(); }
+});
+test("sığmayan ortak ayar bekler, gerisi eşitlenir", async () => {
+  const y = await kur(); try {
+    const kod = E.kodUret(y.url), a = E.yeni(kod, "tarayici", "a"), b = E.yeni(kod, "telefon", "b"), kul = { s: { gun: [K.donem("gun", Date.now()), 7] } };
+    let aa = await E.tur(a, A([G("s")]), kayit()), ab = await E.tur(b, A([]), kayit({ kullanim: kul }));
+    let n = 0; const cek = (...x) => { n++; return fetch(...x); };
+    aa = { ...aa, ozelCss: BUYUK }; ab = await E.tur(b, { ...ab, kelimeler: "uzaktan" }, kayit({ kullanim: kul }));
+    aa = await E.tur(a, aa, kayit({ izinSayi: { s: ["g", 1] } }), { cek });
+    assert.match(a.uyari, /^Ayarlar eşitlenemeyecek kadar büyük/); assert.equal(n, 1); assert.equal(aa.ozelCss, BUYUK); assert.equal(aa.kelimeler, "uzaktan"); assert.equal(a.digerleri[b.id].kullanim.s.gun[1], 7);
+    ab = await E.tur(b, ab, kayit()); assert.deepEqual(b.digerleri[a.id].izinSayi, { s: ["g", 1] }); assert.equal(ab.ozelCss, undefined);
+    aa = await E.tur(a, { ...aa, ozelCss: "kisa" }, kayit()); assert.equal(a.uyari, ""); ab = await E.tur(b, ab, kayit()); assert.equal(ab.ozelCss, "kisa"); assert.equal(ab.kelimeler, "uzaktan");
+    // İlk cihaz dev ayarla bağlanırken de boş ikinci istek atılmaz.
+    const z = await kur(); try { const c = E.yeni(E.kodUret(z.url), "telefon", "c"); n = 0; await E.tur(c, A([], { ozelCss: BUYUK }), kayit(), { cek }); assert.equal(n, 1); assert.match(c.uyari, /^Ayarlar/); } finally { await z.kapat(); }
+  } finally { await y.kapat(); }
+});
+test("sığmayan cihaz kaydı aralıksız gider, yine sığmazsa gönderilmez", async () => {
+  const y = await kur(); try {
+    const kod = E.kodUret(y.url), a = E.yeni(kod, "tarayici", "a"), b = E.yeni(kod, "telefon", "b"), aralik = { s: Array(40000).fill(100000) };
+    await E.tur(b, A([]), kayit());
+    await E.tur(a, A([]), kayit({ aralik, ekranAralik: aralik, izinSayi: { s: ["g", 2] } })); assert.equal(a.uyari, "");
+    await E.tur(b, A([]), kayit()); assert.deepEqual(b.digerleri[a.id].izinSayi, { s: ["g", 2] }); assert(!("aralik" in b.digerleri[a.id]) && !("ekranAralik" in b.digerleri[a.id]));
+    await E.tur(a, A([]), kayit({ adlar: { x: BUYUK } })); assert.match(a.uyari, /^Bu cihazın süre kaydı/); assert(b.id in a.digerleri);
+    await E.tur(b, A([]), kayit()); assert.deepEqual(b.digerleri[a.id].izinSayi, { s: ["g", 2] });
+  } finally { await y.kapat(); }
+});
+test("20 cihaz doluyken yenisi uyarılır; biri kaldırılınca aynı istekte yazılır", async () => {
+  const y = await kur(); try {
+    const kod = E.kodUret(y.url), l = Array.from({ length: 21 }, (_, i) => E.yeni(kod, "telefon", "c" + i)), son = l[20];
+    for (const st of l) await E.tur(st, A([]), kayit());
+    assert.equal(l[19].uyari, ""); assert.equal(son.uyari, "20 cihaz sınırı dolu; bu cihazın süresi öbürlerine gitmiyor. Kullanmadığın bir cihazı kaldır.");
+    await E.tur(son, A([]), kayit(), { sil: l[0].id }); assert.equal(son.uyari, "");
+    await E.tur(l[1], A([]), kayit()); assert(son.id in l[1].digerleri && !(l[0].id in l[1].digerleri));
+  } finally { await y.kapat(); }
+});
+test("servis: büyük ayarla kurulum iptal olmaz, uyarı durumda görünür", async () => {
+  const y = await kur(); try {
+    let ayar = A([], { ozelCss: BUYUK }), saklanan;
+    const s = E.servis({ tur: "tarayici", ad: "a", depo: { yaz: st => { saklanan = st; } }, ayarAl: () => ayar, ayarKoy: a => { ayar = a; }, kayit: () => kayit(), degisti: () => {} });
+    const d = await s.islem.esitKur({ sunucu: y.url });
+    assert.equal(d.acik, true); assert.equal(d.hata, ""); assert.match(d.uyari, /^Ayarlar/); assert(saklanan.kod);
+    delete saklanan.uyari; assert.equal(E.servis({ ad: "a" }, saklanan).durum().uyari, "");
+  } finally { await y.kapat(); }
+});
